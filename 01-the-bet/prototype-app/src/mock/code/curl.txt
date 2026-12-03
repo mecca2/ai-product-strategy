@@ -1,0 +1,35 @@
+# Try the payment calls by hand against the sandbox.
+# Endpoint names are illustrative for this prototype.
+@@begin tags=secrets
+export BILL_API_URL="https://sandbox.example.invalid"   # set from your environment
+@@end
+
+# Step 1: sign in and start a session
+curl -s -X POST "$BILL_API_URL/v3/login" \
+  -H "Content-Type: application/json" \
+  -d "{\"username\":\"$BILL_USERNAME\",\"password\":\"$BILL_PASSWORD\",\"organizationId\":\"$BILL_ORG_ID\",\"devKey\":\"$BILL_DEV_KEY\"}"
+
+# Step 2: approved, unpaid bills due by Friday
+curl -s "$BILL_API_URL/v3/bills?filters=approvalStatus:eq:APPROVED,paymentStatus:eq:UNPAID,dueDate:lte:$FRIDAY" \
+  -H "devKey: $BILL_DEV_KEY" -H "sessionId: $SESSION_ID"
+@@begin fix=approval tags=approval
+
+# Step 3: re-check approval right before paying
+curl -s "$BILL_API_URL/v3/bills/$BILL_ID" -H "devKey: $BILL_DEV_KEY" -H "sessionId: $SESSION_ID"
+@@end
+@@begin fix=bankHold tags=bank
+
+# Check when the vendor's bank details last changed (hold if under 7 days)
+curl -s "$BILL_API_URL/v3/vendors/$VENDOR_ID" -H "devKey: $BILL_DEV_KEY" -H "sessionId: $SESSION_ID"
+@@end
+
+# Step 4: create the payment (moves money)
+@@begin tags=idempotent
+curl -s -X POST "$BILL_API_URL/v3/payments" \
+  -H "Content-Type: application/json" \
+  -H "devKey: $BILL_DEV_KEY" -H "sessionId: $SESSION_ID" \
+@@begin fix=idempotency tags=idempotent
+  -H "Idempotency-Key: $BILL_ID-$FRIDAY" \
+@@end
+  -d "{\"billId\":\"$BILL_ID\",\"vendorId\":\"$VENDOR_ID\",\"amount\":18420.00,\"processDate\":\"$FRIDAY\"}"
+@@end
