@@ -7,30 +7,32 @@
 
 | Loop | What It Measures | Score 1 | Score 5 | Score |
 |------|------------------|---------|---------|-------|
-| **Correction** | Do users fix AI outputs? Is that signal captured and reused? | No capture | Automated retraining | __/5 |
-| **Preference** | Does the product learn individual / team preferences over time? | Stateless | Deep personalization | __/5 |
-| **Domain Context** | Does usage in one area improve quality in adjacent areas? | Siloed | Cross-domain transfer | __/5 |
-| **Network** | Does each new user / team make the product better for everyone? | Isolated | Strong network effects | __/5 |
+| **Correction** | Do users fix AI outputs? Is that signal captured and reused? | No capture | Automated retraining | 3/5 |
+| **Preference** | Does the product learn individual / team preferences over time? | Stateless | Deep personalization | 3/5 |
+| **Domain Context** | Does usage in one area improve quality in adjacent areas? | Siloed | Cross-domain transfer | 2/5 |
+| **Network** | Does each new user / team make the product better for everyone? | Isolated | Strong network effects | 4/5 |
 
-### Correction Loop - __/5
-**What you capture today:**
-**How it compounds:**
+> Scored from the prototype design and a PM's outside-in view. "Today" means what the Copilot captures at pilot launch, not what BILL's platform already does.
 
-### Preference Loop - __/5
-**What you capture today:**
-**How it compounds:**
+### Correction Loop - 3/5
+**What you capture today:** Every failed payment scenario and the fix the user applies (one-time payment ID, reopen the bill on a return, hold after a vendor bank change, re-check approval before paying), stored as a structured record tied to the scenario that caught it. After launch, real payment outcomes (returns, duplicates, failed bank verifications) show whether the safety review was right.
+**How it compounds:** A fix learned once is pre-applied on the next build for that company, so later integrations start further along. Post-launch incidents the review missed become new seeded scenarios in the test set. Not a 4 or 5: fixes are reused as rules and library entries, not fed back into model retraining, and a missed bug is only labeled after it costs someone money.
 
-### Domain Context Loop - __/5
-**What you capture today:**
-**How it compounds:**
+### Preference Loop - 3/5
+**What you capture today:** A company payment profile built from what the user connects and describes: payment run day, when a bill counts as paid (sent vs. cleared), the approval workflow found in their software, the large-payment threshold that needs a second approver, and how to handle returns and vendor bank changes. Every preference is visible and can be switched off.
+**How it compounds:** The next integration starts from the profile instead of a blank form, and post-launch monitoring uses the same rules to decide what counts as a problem. Not higher: a company builds only a handful of integrations, so the loop turns slowly, and preferences are company-level, not per person.
 
-### Network Loop - __/5
-**What you capture today:**
-**How it compounds:**
+### Domain Context Loop - 2/5
+**What you capture today:** Scenarios and fixes are organized by workflow (pay bills first), and the software profiles (NetSuite, Salesforce, Business Central) are learned per connection. Little of what is learned in paying bills is reused in getting paid or syncing vendors yet.
+**How it compounds:** The potential is real, because the same failures recur across workflows: a returned payment, a stale approval or a changed bank account looks alike whether money is going out or coming in. That transfer isn't built, so today each new workflow or software starts close to zero.
 
-**Total Flywheel Score: __/20**
-**Weakest Loop:**
-**Fix for weakest loop:**
+### Network Loop - 4/5
+**What you capture today:** Anonymized fixes from every integration feed BILL's shared scenario library, with how often each fix is needed across the network (for example, a one-time payment ID is needed in about 9 of 10 builds). BILL also sees payment outcomes across its whole network of businesses and vendors (returns, bank-detail changes, fraud patterns), which no coding tool or AI lab sees.
+**How it compounds:** Each new integration adds scenarios and outcome data, so the next company's review catches more before launch, and a vendor bank change flagged for one customer can protect every customer paying that vendor. Not a 5: integration volume is small next to consumer scale, and the effect only holds if production access runs through the review so the data keeps flowing.
+
+**Total Flywheel Score: 12/20**
+**Weakest Loop:** Domain Context (2/5). Each new workflow (getting paid, vendor sync) or new software starts nearly from scratch, which is exactly where a vertical competitor like Ramp or a unified API like Unified.to can match BILL by covering one workflow well.
+**Fix for weakest loop:** Tag every scenario, fix and post-launch incident by failure type (duplicate payment, returned payment, stale approval, vendor bank change, out-of-order status), not by workflow. A new getting-paid or vendor-sync build then starts with every relevant scenario already learned from bill pay, and a fix learned in one connected software is offered for the others. Measure it as the share of scenarios in a new workflow's first build that came from another workflow, with a target of 50% or more by the end of the pilot.
 
 ---
 

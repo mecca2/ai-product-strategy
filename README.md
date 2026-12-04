@@ -37,8 +37,8 @@
 
 **Why this won't get copied in 6 months.**
 
-- **Data Flywheel Score:** __/20
-- **Weakest Loop:**
+- **Data Flywheel Score:** 12/20 (Correction 3 · Preference 3 · Domain Context 2 · Network 4)
+- **Weakest Loop:** Domain Context. Fix: organize scenarios and fixes by failure type, not workflow, so what's learned in bill pay carries into getting paid and vendor sync
 - **Competitive Position:** [describe axes + placement]
 - **Encroachment Defense:**
 - **Vendor Portability:** Ready / Partial / Locked
