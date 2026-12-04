@@ -1,15 +1,20 @@
-import type { Detection, Setup } from "../../types";
+import type { Detection, Preference, Setup } from "../../types";
 import { GOAL_EXAMPLES } from "../../mock/data";
 import { Button, Card, StepHeader } from "../ui";
 
 interface Props {
   setup: Setup;
   detection: Detection;
+  /** Learned preferences from earlier builds (empty on the first build). */
+  profile: Preference[];
+  remembered: number;
   onChange: (s: Setup) => void;
   onBuild: () => void;
+  onOpenMemory: () => void;
 }
 
-export function Describe({ setup, detection, onChange, onBuild }: Props) {
+export function Describe({ setup, detection, profile, remembered, onChange, onBuild, onOpenMemory }: Props) {
+  const active = profile.filter((p) => p.on);
   return (
     <div className="animate-fade-in">
       <StepHeader eyebrow="Step 2 · Describe" title="What should happen?">
@@ -57,6 +62,27 @@ export function Describe({ setup, detection, onChange, onBuild }: Props) {
             </div>
           ))}
         </div>
+
+        {profile.length > 0 && (
+          <div className="mt-7 rounded-[16px] bg-gradient-to-br from-indigo-apple/[0.08] to-[#af52de]/[0.06] p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Starting from what the Copilot learned</p>
+                <p className="mt-0.5 text-[13px] text-ink-3">
+                  {active.length} preference{active.length === 1 ? "" : "s"} from your payment profile, and {remembered} fix{remembered === 1 ? "" : "es"} built in from the start. You don't need to repeat any of it.
+                </p>
+              </div>
+              <button type="button" onClick={onOpenMemory} className="shrink-0 rounded-full px-3 py-1 text-[12.5px] font-medium text-accent hover:bg-accent/[0.08]">Edit</button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {active.map((p) => (
+                <span key={p.id} className="rounded-full bg-white/80 px-3 py-1 text-[12px] text-ink-2 shadow-[0_0_0_1px_rgb(0_0_0/0.05)]">
+                  <span className="text-ink-4">{p.label}:</span> {p.value}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-8 flex items-center justify-between border-t border-hairline pt-6">
           <p className="flex items-center gap-2 text-[12.5px] text-ink-4">

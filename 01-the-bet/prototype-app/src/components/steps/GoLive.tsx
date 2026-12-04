@@ -1,4 +1,4 @@
-import type { Detection, Setup } from "../../types";
+import type { Detection, Memory, Platform, Setup } from "../../types";
 import { HEALTH, REQUEST_ID, formatDay, money } from "../../mock/data";
 import { addDays, nextFriday } from "../../mock/dates";
 import { Button, Card, Check, ProgressList, StepHeader } from "../ui";
@@ -14,9 +14,15 @@ interface Props {
   installShown: number;
   installed: boolean;
   onInstall: () => void;
+  issuesFixed: number;
+  prevented: number;
+  memory: Memory;
+  onNextBuild: (p: Platform) => void;
+  onOpenMemory: () => void;
 }
 
-export function GoLive({ setup, detection, ready, openIssues, score, firstScore, installLines, installShown, installed, onInstall }: Props) {
+export function GoLive({ setup, detection, ready, openIssues, score, firstScore, installLines, installShown, installed, onInstall, issuesFixed, prevented, memory, onNextBuild, onOpenMemory }: Props) {
+  const nextPlatform = setup.platform === "Business Central" ? "NetSuite" : "Business Central";
   const where = detection.route === "repo" ? "your vendor portal" : setup.platform;
   const installing = installShown > 0 && !installed;
   return (
@@ -58,7 +64,7 @@ export function GoLive({ setup, detection, ready, openIssues, score, firstScore,
               {[
                 ["Scenarios passed", "8/8"],
                 ["Readiness score", `${firstScore ?? 56} → ${score ?? 100}`],
-                ["Issues fixed before launch", "4"],
+                prevented > 0 ? ["Issues prevented by memory", String(prevented)] : ["Issues fixed before launch", String(issuesFixed)],
                 [detection.route === "repo" ? "Changes in the pull request" : "Components installed", String(detection.components.length)],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-[14px] bg-black/[0.035] p-4">
@@ -76,6 +82,25 @@ export function GoLive({ setup, detection, ready, openIssues, score, firstScore,
           Production installs are tied to the safety review, so everything that moves money through BILL has been tested against the same failures, whoever built it.
         </p>
       </Card>
+
+      {installed && (
+        <Card className="animate-fade-in mt-6 overflow-hidden">
+          <div className="bg-gradient-to-br from-indigo-apple/[0.10] via-[#af52de]/[0.06] to-transparent p-7">
+            <p className="text-gradient text-[13px] font-semibold">The next one starts ahead</p>
+            <p className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-ink">
+              The Copilot learned {memory.prefs.filter((p) => p.on).length} preferences and {memory.corrections.length} fixes{memory.builds > 1 ? " across your builds" : " from this build"}.
+            </p>
+            <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-ink-3">
+              Your next integration starts with your payment profile filled in and every fix built in, so it passes testing the first time. The fixes also sharpen BILL's tests for every other company, without sharing your data.
+            </p>
+            <div className="mt-5 flex items-center gap-3">
+              <Button onClick={() => onNextBuild(nextPlatform)} className="px-5 py-2.5 text-[14px]">Build the next integration in {nextPlatform}</Button>
+              <Button variant="secondary" onClick={onOpenMemory}>See what it learned</Button>
+            </div>
+            <p className="mt-3 text-[12px] text-ink-4">Demo: Ridgeline just acquired a company that runs {nextPlatform}, and AP wants the same Friday bill run there.</p>
+          </div>
+        </Card>
+      )}
 
       <div className="mt-10">
         <div className="mb-3 flex items-baseline justify-between">

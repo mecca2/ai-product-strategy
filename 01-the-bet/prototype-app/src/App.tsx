@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CheckId, CodeFiles, Detection, DiffLine, FixId, Platform, PlanStep, Setup, Status } from "./types";
+import type { CheckId, CodeFiles, Detection, DiffLine, FixId, Learning, Memory, Platform, PlanStep, Preference, Setup, Status } from "./types";
+import { EMPTY_MEMORY, correctionFor, learnFromSetup, mergePrefs, prefFor } from "./mock/memory";
+import { LearnToast, MemoryCard, MemorySheet } from "./components/Memory";
 import { DEFAULT_SETUP } from "./mock/data";
 import { mockCopilot, scenariosFor, type ReviewResult } from "./mock/copilot";
 import { Header } from "./components/Header";
@@ -69,6 +71,14 @@ export default function App() {
   const [installed, setInstalled] = useState(false);
   const [chatOpen, setChatOpen] = useState(true);
 
+  // Learning loops: memory outlives a single build
+  const [memory, setMemory] = useState<Memory>(EMPTY_MEMORY);
+  const [buildNo, setBuildNo] = useState(1);
+  const [preApplied, setPreApplied] = useState<Set<FixId>>(new Set());
+  const [learnings, setLearnings] = useState<Learning[]>([]);
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const learnId = useRef(0);
+
   const connectToken = useRef(0);
   const planToken = useRef(0);
   const runToken = useRef(0);
@@ -111,6 +121,21 @@ export default function App() {
     goTo(next);
   }
 
+  /** Shows a "Copilot learned…" notice for a few seconds. */
+  function announce(kind: Learning["kind"], text: string) {
+    const id = ++learnId.current;
+    setLearnings((l) => [...l.slice(-2), { id, kind, text }]);
+    window.setTimeout(() => setLearnings((l) => l.filter((x) => x.id !== id)), 3800);
+  }
+
+  function rememberPrefs(add: Preference[]) {
+    const known = new Set(memory.prefs.map((p) => p.id));
+    const fresh = add.filter((p) => !known.has(p.id));
+    if (!fresh.length) return;
+    setMemory((m) => ({ ...m, prefs: mergePrefs(m.prefs, fresh) }));
+    fresh.forEach((p, i) => window.setTimeout(() => announce("preference", `${p.label}: ${p.value}`), i * 450));
+  }
+
   /** Clears everything that depends on what was built. */
   function resetDownstream() {
     runToken.current++;
@@ -129,6 +154,7 @@ export default function App() {
     setCodeFocus(null);
     setCodeOpen(false);
     setCodeFile(0);
+    setPreApplied(new Set());
   }
 
   function choosePlatform(p: Platform) {
@@ -161,6 +187,12 @@ export default function App() {
     if (!detection) return;
     const token = ++planToken.current;
     resetDownstream();
+    const remembered = memory.corrections.map((c) => c.fix);
+    setFixes(new Set(remembered));
+    setPreApplied(new Set(remembered));
+    setRecentFixes(new Set(remembered));
+    setBuildNo(memory.builds + 1);
+    rememberPrefs(learnFromSetup(setup, detection, memory.builds + 1));
     setBuilt(setup);
     setDone(new Set([CONNECT, DESCRIBE]));
     setMaxStep(PLAN);
@@ -168,6 +200,10 @@ export default function App() {
     setPlanSteps(null);
     setShown(0);
     const res = await mockCopilot.plan(setup, detection);
+    const activePrefs = memory.prefs.filter((p) => p.on).length;
+    if (memory.builds > 0) {
+      res.thinking.splice(1, 0, `Loading your payment profile: ${activePrefs} preference${activePrefs === 1 ? "" : "s"}…`, `Building in ${remembered.length} fix${remembered.length === 1 ? "" : "es"} learned from your last build…`);
+    }
     setThinking(res.thinking);
     for (let i = 1; i <= res.thinking.length; i++) {
       if (token !== planToken.current) return;
@@ -209,6 +245,12 @@ export default function App() {
     }
     setDiffs((d) => ({ ...d, ...newDiffs }));
     setFixes(current);
+    const learned = (Object.keys(newDiffs) as FixId[]).filter((f) => !memory.corrections.some((c) => c.fix === f));
+    if (learned.length) {
+      setMemory((m) => ({ ...m, corrections: [...m.corrections, ...learned.map((f) => correctionFor(f, buildNo))] }));
+      learned.forEach((f, i) => window.setTimeout(() => announce("correction", correctionFor(f, buildNo).label), i * 450));
+      rememberPrefs(learned.flatMap((f) => prefFor(f, buildNo) ?? []));
+    }
     setRecentFixes((r) => new Set([...r, ...list]));
   }
 
@@ -230,6 +272,26 @@ export default function App() {
     if (token !== installToken.current) return;
     setInstalled(true);
     setDone((d) => new Set(d).add(GO_LIVE));
+    setMemory((m) => ({ ...m, builds: Math.max(m.builds, buildNo) }));
+  }
+
+  /** Start the next integration: everything resets except what the Copilot learned. */
+  function startNextBuild(platform: Platform) {
+    connectToken.current++;
+    planToken.current++;
+    resetDownstream();
+    setBuildNo(memory.builds + 1);
+    setSetup({ ...setup, platform });
+    setDetection(null);
+    setConnectShown(0);
+    setPlanSteps(null);
+    setDone(new Set());
+    setMaxStep(CONNECT);
+    setStep(CONNECT);
+  }
+
+  function togglePref(id: string) {
+    setMemory((m) => ({ ...m, prefs: m.prefs.map((p) => (p.id === id ? { ...p, on: !p.on } : p)) }));
   }
 
   function viewInCode(id: CheckId, status: Status) {
@@ -247,6 +309,7 @@ export default function App() {
   const livePassed = hasRun ? countPass(running ? results : lastCompleted) : null;
   const allPass = !!lastCompleted && countPass(lastCompleted) === 8;
   const issuesCaught = firstRun ? 8 - countPass(firstRun) : null;
+  const profile = memory.builds > 0 ? memory.prefs.filter((p) => p.on) : [];
   const openIssues = lastCompleted ? 8 - countPass(lastCompleted) : 4;
   const unverified = scenarios.some((s) => s.fixId && fixes.has(s.fixId) && lastCompleted && lastCompleted[s.id] !== "pass");
 
@@ -254,7 +317,14 @@ export default function App() {
     <div className="flex h-full min-w-[1280px] flex-col">
       <Header />
       <div className="flex min-h-0 flex-1">
-        <Stepper current={step} maxReached={maxStep} done={done} onSelect={goTo} />
+        <Stepper
+          current={step}
+          maxReached={maxStep}
+          done={done}
+          onSelect={goTo}
+          buildNo={buildNo}
+          memorySlot={<MemoryCard memory={memory} onOpen={() => setMemoryOpen(true)} />}
+        />
         <main className="aurora flex min-w-0 flex-1 flex-col">
           <div className="px-8 pt-6">
             <SummaryStrip
@@ -263,6 +333,7 @@ export default function App() {
               score={review?.score ?? null}
               firstScore={firstReview?.score ?? null}
               issues={issuesCaught}
+              prevented={preApplied.size}
               running={running}
             />
           </div>
@@ -280,8 +351,8 @@ export default function App() {
                   onNext={() => complete(CONNECT, DESCRIBE)}
                 />
               )}
-              {step === DESCRIBE && detection && <Describe setup={setup} detection={detection} onChange={setSetup} onBuild={build} />}
-              {step === PLAN && <Plan setup={built} thinking={thinking} shown={shown} steps={planSteps} onNext={() => complete(PLAN, BUILD)} />}
+              {step === DESCRIBE && detection && <Describe setup={setup} detection={detection} profile={memory.builds > 0 ? memory.prefs : []} remembered={memory.corrections.length} onChange={setSetup} onBuild={build} onOpenMemory={() => setMemoryOpen(true)} />}
+              {step === PLAN && <Plan setup={built} thinking={thinking} shown={shown} steps={planSteps} profile={profile} onNext={() => complete(PLAN, BUILD)} />}
               {step === BUILD && detection && (
                 <Build
                   detection={detection}
@@ -295,6 +366,7 @@ export default function App() {
                   onClearFocus={() => setCodeFocus(null)}
                   flashFixes={recentFixes}
                   fixCount={fixes.size}
+                  preApplied={preApplied.size}
                   onInstall={installSandboxAndTest}
                 />
               )}
@@ -307,6 +379,7 @@ export default function App() {
                   running={running}
                   hasRun={hasRun}
                   fixes={fixes}
+                  preApplied={preApplied}
                   diffs={diffs}
                   allPass={allPass}
                   onRunAll={runAll}
@@ -337,6 +410,11 @@ export default function App() {
                   installShown={installShown}
                   installed={installed}
                   onInstall={installProduction}
+                  issuesFixed={issuesCaught ?? 4}
+                  prevented={preApplied.size}
+                  memory={memory}
+                  onNextBuild={startNextBuild}
+                  onOpenMemory={() => setMemoryOpen(true)}
                 />
               )}
             </div>
@@ -351,9 +429,12 @@ export default function App() {
             score: review?.score ?? null,
             platform: setup.platform,
             detection,
+            memory,
           }}
         />
       </div>
+      <LearnToast items={learnings} />
+      {memoryOpen && <MemorySheet memory={memory} company="Ridgeline Distribution" onToggle={togglePref} onClose={() => setMemoryOpen(false)} />}
     </div>
   );
 }

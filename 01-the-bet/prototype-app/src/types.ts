@@ -96,3 +96,40 @@ export interface ChatMessage {
   text: string;
   streaming?: boolean;
 }
+
+/* ---------- Learning loops ---------- */
+
+/** Preference loop: something the Copilot learned about how this company runs payments. */
+export interface Preference {
+  id: string;
+  label: string;
+  value: string;
+  /** Where in the flow it was learned, e.g. "Test · your fix for scenario 3". */
+  source: string;
+  /** Which build taught it (1 = first). */
+  build: number;
+  on: boolean;
+}
+
+/** Correction loop: a fix the Copilot will apply on its own next time. */
+export interface Correction {
+  fix: FixId;
+  label: string;
+  /** Share of connected integrations on BILL that needed the same fix (anonymized network signal). */
+  networkRate: number;
+  build: number;
+}
+
+export interface Memory {
+  prefs: Preference[];
+  corrections: Correction[];
+  /** Completed builds. */
+  builds: number;
+}
+
+/** A transient "Copilot learned…" notice. */
+export interface Learning {
+  id: number;
+  kind: "preference" | "correction";
+  text: string;
+}

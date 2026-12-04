@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { DiffLine, FixId, Platform, Scenario, Status } from "../../types";
+import { FIX_MEMORY, pct } from "../../mock/memory";
 import { Button, Card, Check, Chevron, CodeWindow, StatusPill, StepHeader } from "../ui";
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   running: boolean;
   hasRun: boolean;
   fixes: ReadonlySet<FixId>;
+  /** Fixes the Copilot built in from memory before testing. */
+  preApplied: ReadonlySet<FixId>;
   diffs: Partial<Record<FixId, DiffLine[]>>;
   allPass: boolean;
   onRunAll: () => void;
@@ -66,7 +69,11 @@ export function Simulate(p: Props) {
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ok-fill text-white shadow-[0_4px_12px_rgb(52_199_89/0.4)]"><Check /></span>
           <div>
             <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">All 8 scenarios pass</p>
-            <p className="text-[13px] text-ink-3">4 payment issues fixed before launch. No vendor paid twice, no bill marked paid by mistake.</p>
+            <p className="text-[13px] text-ink-3">
+              {p.preApplied.size > 0
+                ? `Passed first time. ${p.preApplied.size} problems that failed in your last integration never came up, because the Copilot remembered the fixes.`
+                : "4 payment issues fixed before launch. No vendor paid twice, no bill marked paid by mistake. The Copilot saved each fix to memory."}
+            </p>
           </div>
         </div>
       )}
@@ -90,6 +97,9 @@ export function Simulate(p: Props) {
               >
                 <span className="w-5 text-right text-[12px] tabular-nums text-ink-4">{s.id}</span>
                 <span className="flex-1 text-[14px] font-medium tracking-[-0.01em] text-ink">{s.title}</span>
+                {s.fixId && p.preApplied.has(s.fixId) && r === "pass" && (
+                  <span className="rounded-full bg-indigo-apple/10 px-2.5 py-0.5 text-[11.5px] font-medium text-indigo-apple">Fixed from memory</span>
+                )}
                 <StatusPill status={pill} />
                 <Chevron className={`h-3.5 w-3.5 text-ink-4 transition-transform duration-200 ${isOpen ? "rotate-90" : ""} ${expandable ? "" : "invisible"}`} />
               </button>
@@ -103,6 +113,9 @@ export function Simulate(p: Props) {
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">Fix</p>
                       <p className="mt-1 text-[14px] text-ink">{s.fixLabel}</p>
+                      <p className="mt-1.5 text-[12px] text-ink-4">
+                        {pct(FIX_MEMORY[s.fixId!].networkRate)} of integrations on BILL needed this fix. {fixed ? "Saved to memory, so your next build includes it from the start." : "Fixing it here also teaches the Copilot for next time."}
+                      </p>
                     </div>
                     {fixed ? (
                       <span className="shrink-0 rounded-full bg-indigo-apple/10 px-3 py-1 text-[12px] font-medium text-indigo-apple">Fixed · re-run to confirm</span>

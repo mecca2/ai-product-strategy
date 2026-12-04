@@ -16,6 +16,8 @@ interface Props {
   onClearFocus: () => void;
   flashFixes: ReadonlySet<FixId>;
   fixCount: number;
+  /** Fixes built in from memory before any testing. */
+  preApplied: number;
   onInstall: () => void;
 }
 
@@ -45,10 +47,22 @@ export function Build(p: Props) {
   return (
     <div className="animate-fade-in">
       <StepHeader eyebrow="Step 4 · Build" title={d.route === "repo" ? "What the Copilot will add to your app" : d.route === "api" ? `What the Copilot will set up for ${d.platform}` : `What the Copilot will install in ${d.platform}`}>
-        {p.fixCount === 0
+        {p.preApplied > 0 && p.fixCount === p.preApplied
+          ? `${d.components.length} pieces, built in ${d.builtIn}. ${p.preApplied} fixes from your last integration are already in, so testing starts ahead.`
+          : p.fixCount === 0
           ? `${d.components.length} pieces, built in ${d.builtIn}. Next, the Copilot installs them in your sandbox and runs them through payment problems you might not think to test.`
           : `Includes ${p.fixCount} fix${p.fixCount > 1 ? "es" : ""} from testing. Changed code is highlighted in green.`}
       </StepHeader>
+
+      {p.preApplied > 0 && (
+        <div className="animate-fade-in mb-4 flex items-center gap-4 rounded-[18px] bg-gradient-to-r from-indigo-apple/[0.12] to-[#af52de]/[0.06] px-5 py-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5e5ce6] to-[#af52de] text-[13px] font-semibold text-white">{p.preApplied}</span>
+          <div>
+            <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Fixes from memory are already built in</p>
+            <p className="text-[13px] text-ink-3">You approved {p.preApplied === 1 ? "this fix" : "these fixes"} on your last integration, so the Copilot wrote {p.preApplied === 1 ? "it" : "them"} in from the start. Open the code to see them highlighted.</p>
+          </div>
+        </div>
+      )}
 
       <Card className="overflow-hidden">
         {d.components.map((c, i) => (

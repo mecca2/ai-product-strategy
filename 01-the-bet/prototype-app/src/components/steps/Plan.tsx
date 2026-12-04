@@ -1,4 +1,4 @@
-import type { PlanStep, Setup } from "../../types";
+import type { PlanStep, Preference, Setup } from "../../types";
 import { SANDBOX_BILLS, formatDay, money } from "../../mock/data";
 import { nextFriday } from "../../mock/dates";
 import { Button, Card, MovesMoneyTag, ProgressList, ReadOnlyTag, StepHeader } from "../ui";
@@ -8,10 +8,11 @@ interface Props {
   thinking: string[];
   shown: number;
   steps: PlanStep[] | null;
+  profile: Preference[];
   onNext: () => void;
 }
 
-export function Plan({ setup, thinking, shown, steps, onNext }: Props) {
+export function Plan({ setup, thinking, shown, steps, profile, onNext }: Props) {
   const total = SANDBOX_BILLS.reduce((s, b) => s + b.amount, 0);
   return (
     <div className="animate-fade-in">
@@ -40,6 +41,16 @@ export function Plan({ setup, thinking, shown, steps, onNext }: Props) {
               </div>
             ))}
           </Card>
+
+          {profile.length > 0 && (
+            <div className="animate-fade-in mt-4 flex items-start gap-3 rounded-[16px] bg-indigo-apple/[0.07] px-5 py-4">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-apple" />
+              <p className="text-[13.5px] leading-snug text-ink-2">
+                <span className="font-semibold text-ink">Your payment profile is built into this plan.</span>{" "}
+                {profile.map((p) => `${p.label}: ${p.value.charAt(0).toLowerCase() + p.value.slice(1)}`).join(" · ")}.
+              </p>
+            </div>
+          )}
 
           <Card className="mt-5 p-6">
             <div className="flex items-baseline justify-between">

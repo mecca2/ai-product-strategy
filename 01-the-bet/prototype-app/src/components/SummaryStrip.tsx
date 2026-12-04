@@ -4,6 +4,8 @@ interface Props {
   score: number | null;
   firstScore: number | null;
   issues: number | null;
+  /** Fixes built in from memory before testing. */
+  prevented?: number;
   running: boolean;
 }
 
@@ -21,7 +23,7 @@ function Metric({ label, value, before, tone, note }: { label: string; value: st
   );
 }
 
-export function SummaryStrip({ passed, firstPassed, score, firstScore, issues, running }: Props) {
+export function SummaryStrip({ passed, firstPassed, score, firstScore, issues, prevented = 0, running }: Props) {
   const toneFor = (v: number | null, good: number) => (v === null ? "text-ink-4" : v >= good ? "text-ok" : "text-caution");
   return (
     <section aria-label="Production readiness summary" aria-live="polite" className="flex gap-3">
@@ -39,7 +41,11 @@ export function SummaryStrip({ passed, firstPassed, score, firstScore, issues, r
         tone={toneFor(score, 100)}
         note={score !== null ? "/ 100" : undefined}
       />
-      <Metric label="Issues caught before launch" value={issues === null ? "—" : String(issues)} tone={issues ? "text-caution" : "text-ink-4"} />
+      {prevented > 0 ? (
+        <Metric label="Prevented by memory" value={String(prevented)} tone="text-indigo-apple" note="before testing" />
+      ) : (
+        <Metric label="Issues caught before launch" value={issues === null ? "—" : String(issues)} tone={issues ? "text-caution" : "text-ink-4"} />
+      )}
       <div className="card-shadow min-w-0 flex-[1.3] rounded-[16px] bg-white/80 px-4 py-3">
         <p className="truncate text-[12px] font-medium text-ink-4">Time to live, no developer <span className="font-normal italic">(illustrative)</span></p>
         <div className="mt-1 flex items-baseline gap-3">

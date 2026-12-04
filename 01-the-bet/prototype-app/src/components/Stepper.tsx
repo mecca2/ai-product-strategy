@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check } from "./ui";
 
 export const STEP_NAMES = ["Connect", "Describe", "Plan", "Build", "Test", "Review", "Go live"] as const;
@@ -7,12 +8,17 @@ interface Props {
   maxReached: number;
   done: ReadonlySet<number>;
   onSelect: (i: number) => void;
+  buildNo: number;
+  memorySlot?: ReactNode;
 }
 
-export function Stepper({ current, maxReached, done, onSelect }: Props) {
+export function Stepper({ current, maxReached, done, onSelect, buildNo, memorySlot }: Props) {
   return (
     <nav aria-label="Build steps" className="glass flex w-56 shrink-0 flex-col border-r border-hairline px-3 py-5">
-      <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">Build</p>
+      <p className="flex items-center justify-between px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
+        Build
+        {buildNo > 1 && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] normal-case tracking-normal text-accent">Integration #{buildNo}</span>}
+      </p>
       <ol className="space-y-0.5">
         {STEP_NAMES.map((name, i) => {
           const isDone = done.has(i);
@@ -46,7 +52,8 @@ export function Stepper({ current, maxReached, done, onSelect }: Props) {
           );
         })}
       </ol>
-      <div className="mt-auto rounded-[14px] bg-black/[0.035] p-3">
+      <div className="mt-auto">{memorySlot}</div>
+      <div className="rounded-[14px] bg-black/[0.035] p-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#ff9f0a] to-[#ff375f] text-[13px] font-semibold text-white">M</span>
           <div className="min-w-0">

@@ -3,7 +3,8 @@
  * so a real model (and real platform connectors) can replace it later without touching the UI.
  * All output is deterministic.
  */
-import type { Check, CodeFiles, Detection, DiffLine, FixId, Platform, PlanStep, Scenario, Setup, Status } from "../types";
+import type { Check, CodeFiles, Detection, DiffLine, FixId, Memory, Platform, PlanStep, Scenario, Setup, Status } from "../types";
+import { pct } from "./memory";
 import { CHECKS, CONNECT_LINES, PLAN, POINTS, SCENARIOS, THINKING_LINES, discover } from "./data";
 import { assemble, diffFor } from "./code";
 
@@ -18,6 +19,7 @@ export interface AnswerContext {
   score: number | null;
   platform: Platform;
   detection: Detection | null;
+  memory: Memory;
 }
 
 export interface Copilot {
@@ -56,6 +58,7 @@ export const SUGGESTED_QUESTIONS = [
   "Why did the duplicate payment test fail?",
   "What will this install in my system?",
   "Do I need a developer or IT?",
+  "What have you learned about how we pay?",
 ];
 
 function scripted(question: string, ctx: AnswerContext): string | null {
@@ -80,6 +83,15 @@ function scripted(question: string, ctx: AnswerContext): string | null {
           ? "For your own app, your engineers review and merge the pull request. They don't have to write it."
           : `You'll need your ${p} admin once, to approve the ${p} sign-in. BILL keeps the credentials, so nothing is stored in ${p}.`;
       return `No developer needed. You describe what you want, and I write, test and install it.\n\n${admin} After that, production installs are unlocked by the safety review: all 8 scenarios passing and a score of 100.${ctx.score !== null && ctx.score < 100 ? ` You're at ${ctx.score} now.` : ""} If your IT team wants to look, the code is one click away on the Build step.`;
+    }
+    case SUGGESTED_QUESTIONS[3]: {
+      const m = ctx.memory;
+      if (!m.prefs.length && !m.corrections.length) {
+        return "Nothing yet. As you build, I'll pick up how your company pays (your schedule, approval rules, how you handle returns) and remember every fix you approve. Your next integration then starts with all of it built in.";
+      }
+      const prefs = m.prefs.filter((x) => x.on).map((x) => `• ${x.label}: ${x.value}`).join("\n");
+      const fixes = m.corrections.map((c) => `• ${c.label} (${pct(c.networkRate)} of integrations needed this)`).join("\n");
+      return `Here's your payment profile so far:\n${prefs || "• Nothing turned on"}${fixes ? `\n\nAnd the fixes I'll build in from the start next time:\n${fixes}` : ""}\n\nYou can turn any preference off in Copilot memory. I can only learn to add protection, never to skip a safety check.`;
     }
     default:
       return null;
