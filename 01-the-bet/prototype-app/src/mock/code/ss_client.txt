@@ -1,0 +1,105 @@
+/**
+ * @NApiVersion 2.1
+ * @NModuleScope SameAccount
+ *
+ * BILL client: session, retries with backoff, webhook signatures and the audit log.
+ */
+define(["N/https", "N/crypto", "N/encode", "N/record", "N/search", "N/email", "N/runtime", "N/transaction", "N/log"],
+  (https, crypto, encode, record, search, email, runtime, transaction, log) => {
+  const BASE = runtime.getCurrentScript().getParameter({ name: "custscript_bill_base_url" });
+@@begin tags=secrets
+  // Credentials live in {{SYSTEM}} API Secrets, entered by your admin on connect, never in code
+  const secret = (id) => https.createSecureString({ input: `{${id}}` });
+@@end
+  let sessionId = null;
+
+  const login = () => {
+    const res = https.post({
+      url: `${BASE}/v3/login`,
+      headers: { "Content-Type": "application/json" },
+@@begin tags=secrets
+      body: secret("custsecret_bill_login"),
+@@end
+    });
+    sessionId = JSON.parse(res.body).sessionId;
+  };
+
+  const request = (method, path, body, headers = {}) => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (!sessionId) login();
+      const res = https.request({
+        method, url: `${BASE}${path}`, body: body && JSON.stringify(body),
+        headers: { "Content-Type": "application/json", devKey: secret("custsecret_bill_dev_key"), sessionId, ...headers },
+      });
+      if (res.code === 401) { sessionId = null; continue; } // session expired: sign in again
+@@begin tags=backoff
+      if (res.code === 429 || res.code >= 500) { wait(2 ** attempt * 500); continue; }
+@@end
+      if (res.code >= 400) throw Error(`BILL ${method} ${path} failed: ${res.code}`);
+      return JSON.parse(res.body);
+    }
+    throw Error(`BILL ${method} ${path} failed after retries`);
+  };
+
+@@begin tags=signature
+  const verifySignature = (body, signature) => {
+    const key = crypto.createSecretKey({ secret: "custsecret_bill_webhook", encoding: encode.Encoding.UTF_8 });
+    const hmac = crypto.createHmac({ algorithm: crypto.HashAlg.SHA256, key });
+    hmac.update({ input: body });
+    return !!signature && hmac.digest({ outputEncoding: encode.Encoding.HEX }) === signature;
+  };
+@@end
+
+@@begin tags=audit
+  // Every payment action is written to the "BILL audit log" custom record and the script log
+  const audit = (action, details) => {
+    record.create({ type: "customrecord_bill_audit" })
+      .setValue({ fieldId: "custrecord_bill_action", value: action })
+      .setValue({ fieldId: "custrecord_bill_details", value: JSON.stringify(details) })
+      .save();
+    log.audit({ title: action, details });
+  };
+@@end
+
+  const isStale = (paymentId, createdAt) => {
+    const [last] = search.create({
+      type: "customrecord_bill_audit",
+      filters: [["custrecord_bill_payment_id", "is", paymentId]],
+      columns: [search.createColumn({ name: "custrecord_bill_event_at", summary: "MAX" })],
+    }).run().getRange({ start: 0, end: 1 });
+    return !!last && last.getValue({ name: "custrecord_bill_event_at", summary: "MAX" }) >= createdAt;
+  };
+
+@@begin fix=returned tags=returned
+  const voidVendorPayment = (billId, paymentId) => {
+    const [vp] = search.create({
+      type: "vendorpayment",
+      filters: [["appliedtotransaction", "anyof", billId], "and", ["memo", "is", `BILL payment ${paymentId}`]],
+    }).run().getRange({ start: 0, end: 1 });
+    if (vp) transaction.void({ type: transaction.Type.VENDOR_PAYMENT, id: vp.id });
+  };
+  const notifyAP = (body) => email.send({
+    author: runtime.getCurrentUser().id,
+    recipients: [runtime.getCurrentScript().getParameter({ name: "custscript_bill_ap_email" })],
+    subject: "BILL payment returned", body,
+  });
+@@end
+@@begin fix=bankHold tags=bank
+  const daysSince = (iso) => (Date.now() - new Date(iso).getTime()) / 86400000;
+@@end
+  const wait = (ms) => { const end = Date.now() + ms; while (Date.now() < end); }; // SuiteScript has no sleep
+  const nextFriday = (d = new Date()) =>
+    new Date(d.getTime() + ((5 - d.getDay() + 7) % 7) * 86400000).toISOString().slice(0, 10);
+
+  return {
+    get: (path) => request("GET", path),
+    post: (path, body, headers) => request("POST", path, body, headers),
+    verifySignature, audit, isStale, nextFriday,
+@@begin fix=returned
+    voidVendorPayment, notifyAP,
+@@end
+@@begin fix=bankHold
+    daysSince,
+@@end
+  };
+});

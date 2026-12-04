@@ -1,0 +1,66 @@
+/**
+ * @NApiVersion 2.1
+ * @NScriptType ScheduledScript
+ * @NModuleScope SameAccount
+ *
+ * BILL Friday payment run: pays approved vendor bills due by Friday through BILL.
+ * Installed in {{SYSTEM}} by BILL Integration Copilot. BILL endpoint names are illustrative.
+ */
+define(["N/search", "N/record", "N/runtime", "./bill_client"], (search, record, runtime, bill) => {
+  const execute = () => {
+    const friday = bill.nextFriday();
+    // Step 2: approved, unpaid vendor bills due by Friday (saved search installed by the Copilot)
+    const results = search.load({ id: "customsearch_bill_approved_due_friday" }).run().getRange({ start: 0, end: 1000 });
+    for (const result of results) {
+      payBill(result.id, friday);
+      // Respect NetSuite governance limits; the next run picks up where this one stopped
+      if (runtime.getCurrentScript().getRemainingUsage() < 200) break;
+    }
+  };
+
+@@begin tags=approval,bank
+  const payBill = (billId, processDate) => {
+@@end
+@@begin fix=approval tags=approval
+    // Step 3: re-check approval right before paying. It can be revoked after the run starts.
+    const { approvalstatus } = search.lookupFields({ type: "vendorbill", id: billId, columns: ["approvalstatus"] });
+    if (approvalstatus[0]?.value !== "2") { // 2 = Approved
+      bill.audit("payment.skipped", { billId, reason: "approval_revoked" });
+      return;
+    }
+@@end
+    const vb = record.load({ type: record.Type.VENDOR_BILL, id: billId });
+@@begin fix=bankHold tags=bank
+    // Hold vendors whose bank details changed in the last 7 days and route them for review
+    const vendor = bill.get(`/v3/vendors/${vb.getValue("custbody_bill_vendor_id")}`);
+    if (bill.daysSince(vendor.bankAccountUpdatedAt) < 7) {
+      record.submitFields({ type: "vendorbill", id: billId, values: { custbody_bill_status: "Held: bank details changed" } });
+      bill.audit("payment.held", { billId, reason: "bank_details_changed" });
+      return;
+    }
+@@end
+@@begin tags=idempotent
+    // Step 4: create the payment in BILL (moves money)
+    const payment = bill.post("/v3/payments", {
+      billId: vb.getValue("custbody_bill_id"),
+      externalBillId: billId,
+      amount: vb.getValue("amountremaining"),
+      processDate,
+@@begin fix=idempotency tags=idempotent
+    }, {
+      // Same bill + same date = same key, so a retried run can never pay twice
+      "Idempotency-Key": `${billId}-${processDate}`,
+@@end
+    });
+@@end
+    record.submitFields({
+      type: "vendorbill", id: billId,
+      values: { custbody_bill_payment_id: payment.id, custbody_bill_status: "Scheduled" },
+    });
+@@begin tags=audit
+    bill.audit("payment.created", { billId, paymentId: payment.id, amount: payment.amount });
+@@end
+  };
+
+  return { execute };
+});

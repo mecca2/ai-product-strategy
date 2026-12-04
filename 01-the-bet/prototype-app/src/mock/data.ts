@@ -1,93 +1,287 @@
-import type { Check, Experience, Language, PlanStep, Scenario, Setup, System, Workflow } from "../types";
+import type { Check, Detection, Platform, PlanStep, Scenario, Setup, Workflow } from "../types";
 import { addDays, nextFriday, toISO } from "./dates";
 
-export const LANGUAGES: Language[] = ["Node.js", "Python"];
-export const SYSTEMS: System[] = ["NetSuite", "QuickBooks Online", "Sage Intacct", "Custom ERP", "Internal tool"];
-export const WORKFLOWS: Workflow[] = ["Pay bills (AP)", "Get paid (AR)", "Sync vendors"];
-export const EXPERIENCE: Experience[] = ["New", "Some", "Expert"];
-
-export const MAYA_GOAL =
-  "Pay approved bills from NetSuite every Friday, and mark them paid in NetSuite when the payment clears.";
+export const MAYA_GOAL = "Pay approved bills every Friday, and mark them paid when the payment clears.";
 
 export const GOAL_EXAMPLES: { label: string; goal: string; workflow: Workflow }[] = [
   { label: "Friday bill run", goal: MAYA_GOAL, workflow: "Pay bills (AP)" },
   {
     label: "Collect invoices",
-    goal: "Send customer invoices from our ERP through BILL and record each payment back in the ERP when it settles.",
+    goal: "Send customer invoices through BILL so customers can pay online, and record each payment when it settles.",
     workflow: "Get paid (AR)",
   },
   {
-    label: "Nightly vendor sync",
-    goal: "Sync new and updated vendors into BILL every night, and hold any vendor whose bank details changed until AP verifies them.",
+    label: "Vendor sync",
+    goal: "Keep our vendor list in sync with BILL every night, and hold any vendor whose bank details changed until AP checks them.",
     workflow: "Sync vendors",
   },
 ];
 
-export const DEFAULT_SETUP: Setup = {
-  language: "Node.js",
-  system: "NetSuite",
-  workflow: "Pay bills (AP)",
-  experience: "Some",
-  goal: MAYA_GOAL,
-};
+export const DEFAULT_SETUP: Setup = { platform: "NetSuite", workflow: "Pay bills (AP)", goal: MAYA_GOAL };
 
-/** Identifier used in generated code for the connected system. */
-export function erpIdent(system: System): string {
-  return {
-    NetSuite: "netsuite",
-    "QuickBooks Online": "quickbooks",
-    "Sage Intacct": "intacct",
-    "Custom ERP": "erp",
-    "Internal tool": "internalTool",
-  }[system];
+const ACCOUNT = "Ridgeline Distribution";
+export const SCHEDULE = "Fridays at 10:00 AM";
+
+/** Quick picks on the Connect step. Anything else can be typed. */
+export const SOFTWARE_SUGGESTIONS = ["NetSuite", "Salesforce", "Business Central", "QuickBooks Online", "Sage Intacct", "Procore", "ServiceTitan", "Our own app"];
+
+const IN_HOUSE = /\b(our|own|in-house|inhouse|internal|custom|homegrown|home-grown)\b/i;
+
+/** Identifier used in generated code for the connected software. */
+export function erpIdent(p: Platform): string {
+  const known: Record<string, string> = { NetSuite: "netsuite", Salesforce: "salesforce", "Business Central": "bc", "QuickBooks Online": "quickbooks", "Sage Intacct": "intacct" };
+  if (known[p]) return known[p];
+  if (IN_HOUSE.test(p)) return "db";
+  const words = p.replace(/[^a-z0-9]+/gi, " ").trim().toLowerCase().split(" ").filter(Boolean);
+  const id = words.map((w, i) => (i ? w[0].toUpperCase() + w.slice(1) : w)).join("") || "app";
+  return /^\d/.test(id) ? `app${id}` : id;
 }
 
+const NATIVE_GO_LIVE = { goLiveLabel: "Install in production", goLiveDone: "Live in" };
+const API_GO_LIVE = { goLiveLabel: "Turn on in production", goLiveDone: "Live with" };
+
+const hostedComponents = (p: Platform) => [
+  { name: "BILL-hosted payment automation", kind: "Runs in BILL", description: `Finds approved bills in ${p} every Friday and pays them through BILL.`, file: "bill_hosted_automation.js", movesMoney: true },
+  { name: `${p} connection`, kind: "Secure sign-in connection", description: `Reads bills and vendors, and writes payment status back to ${p}.` },
+  { name: "Payment status updates", kind: "Webhooks", description: `Marks bills paid in ${p} when payments clear, and reopens them if a payment is returned.` },
+  { name: "BILL status", kind: "Custom field on bills", description: `Shows each bill's BILL payment status right inside ${p}.` },
+];
+
+const hostedNote = (p: Platform) => `// BILL-hosted automation: ${p} doesn't run custom code, so BILL runs this and connects through ${p}'s API.`;
+
+/** Pre-profiled systems: the Copilot already knows where code can run in these. */
+const PROFILES: Record<string, Detection> = {
+  NetSuite: {
+    platform: "NetSuite",
+    account: `${ACCOUNT} · NetSuite sandbox`,
+    edition: "NetSuite OneWorld",
+    discoveredVia: "Known platform profile + your account settings",
+    extension: "SuiteCloud platform: scripts, custom fields, saved searches",
+    language: "SuiteScript 2.1 (JavaScript)",
+    builtIn: "SuiteScript 2.1",
+    installMethod: "SuiteCloud Development Framework (SDF) project",
+    route: "native",
+    found: ["1,284 vendor bills", "312 vendors", "Approval workflow “AP Bill Approval”", "2 bank accounts used for bill payments"],
+    access: [
+      { label: "Read vendor bills and vendors" },
+      { label: "Add scripts, custom fields and a saved search" },
+      { label: "Record bill payments in NetSuite when BILL payments clear" },
+      { label: "Send payments through BILL", movesMoney: true },
+    ],
+    codeKind: "suitescript",
+    scheduleLabel: SCHEDULE,
+    ...NATIVE_GO_LIVE,
+    components: [
+      { name: "BILL Friday payment run", kind: "Scheduled script", description: `Runs ${SCHEDULE} and pays approved bills due that week through BILL.`, file: "bill_friday_payment_run.js", movesMoney: true },
+      { name: "BILL payment status listener", kind: "Suitelet", description: "Receives cleared, returned and failed updates from BILL and updates each bill.", file: "bill_status_listener.js" },
+      { name: "BILL client", kind: "Script module", description: "Shared connection to BILL, with automatic retries and an audit trail.", file: "bill_client.js" },
+      { name: "Approved bills due Friday", kind: "Saved search", description: "The list of bills the payment run picks up. Open it in NetSuite anytime." },
+      { name: "BILL payment ID, BILL status", kind: "Custom fields on Vendor Bill", description: "Shows where each bill stands in BILL, right on the bill." },
+      { name: "BILL audit log", kind: "Custom record", description: "One row for every payment action, for audit and month-end review." },
+      { name: "BILL credentials", kind: "API secrets", description: "Kept in NetSuite's secrets vault, added by your admin. Never in code." },
+    ],
+  },
+  Salesforce: {
+    platform: "Salesforce",
+    account: `${ACCOUNT} · Salesforce sandbox org`,
+    edition: "Enterprise Edition",
+    discoveredVia: "Known platform profile + your org settings",
+    extension: "Salesforce Platform: Apex, Flow, Named Credentials",
+    language: "Apex + Flow",
+    builtIn: "Apex + Flow",
+    installMethod: "Metadata API deployment to your sandbox org",
+    route: "native",
+    found: ["Payable object with 1,284 records", "312 vendor accounts", "Approval process “Payable Approval”"],
+    access: [
+      { label: "Read payables and vendor accounts" },
+      { label: "Add Apex classes, a scheduled Flow and custom fields" },
+      { label: "Send payments through BILL", movesMoney: true },
+    ],
+    codeKind: "suitescript",
+    previewNote: "This preview shows the NetSuite version. For Salesforce, the Copilot writes the same logic as Apex classes and a scheduled Flow.",
+    scheduleLabel: SCHEDULE,
+    ...NATIVE_GO_LIVE,
+    components: [
+      { name: "BillPaymentRun", kind: "Apex class + scheduled Flow", description: `Runs ${SCHEDULE} and pays approved payables through BILL.`, file: "bill_friday_payment_run.js", movesMoney: true },
+      { name: "BillStatusListener", kind: "Apex REST endpoint", description: "Receives cleared, returned and failed updates from BILL.", file: "bill_status_listener.js" },
+      { name: "BILL", kind: "Named Credential", description: "Keeps the BILL connection secure. Never in code.", file: "bill_client.js" },
+      { name: "BILL Payment ID, BILL Status", kind: "Custom fields on Payable", description: "Shows where each payable stands in BILL." },
+    ],
+  },
+  "Business Central": {
+    platform: "Business Central",
+    account: `${ACCOUNT} · Business Central sandbox environment`,
+    edition: "Dynamics 365 Business Central",
+    discoveredVia: "Known platform profile + your environment settings",
+    extension: "AL extensions: codeunits, page extensions, job queue",
+    language: "AL",
+    builtIn: "AL",
+    installMethod: "AL extension (.app) published to your sandbox environment",
+    route: "native",
+    found: ["1,284 purchase invoices", "312 vendors", "Approval workflow “Purchase Invoice Approval”"],
+    access: [
+      { label: "Read purchase invoices and vendors" },
+      { label: "Install an extension and a job queue entry" },
+      { label: "Send payments through BILL", movesMoney: true },
+    ],
+    codeKind: "suitescript",
+    previewNote: "This preview shows the NetSuite version. For Business Central, the Copilot writes the same logic as an AL extension.",
+    scheduleLabel: SCHEDULE,
+    ...NATIVE_GO_LIVE,
+    components: [
+      { name: "BILL Friday payment run", kind: "Job queue entry", description: `Runs ${SCHEDULE} and pays approved invoices through BILL.`, file: "bill_friday_payment_run.js", movesMoney: true },
+      { name: "BILL status listener", kind: "API page", description: "Receives cleared, returned and failed updates from BILL.", file: "bill_status_listener.js" },
+      { name: "BILL Payments extension", kind: "AL extension (.app)", description: "Adds BILL payment fields and actions to purchase invoices.", file: "bill_client.js" },
+    ],
+  },
+  "QuickBooks Online": {
+    platform: "QuickBooks Online",
+    account: `${ACCOUNT} · QuickBooks Online sandbox company`,
+    edition: "QuickBooks Online Advanced",
+    discoveredVia: "Known platform profile + your company settings",
+    extension: "No in-product code. Connects through the QuickBooks API and webhooks.",
+    language: "None needed in QuickBooks. BILL runs the automation (Node.js).",
+    builtIn: "a BILL-hosted automation (Node.js)",
+    installMethod: "BILL-hosted automation, connected with QuickBooks sign-in",
+    route: "api",
+    found: ["1,284 bills", "312 vendors", "Custom field slots available on bills"],
+    access: [
+      { label: "Read bills and vendors" },
+      { label: "Update bill status and record bill payments" },
+      { label: "Send payments through BILL", movesMoney: true },
+    ],
+    codeKind: "hosted",
+    codeNote: hostedNote("QuickBooks Online"),
+    scheduleLabel: SCHEDULE,
+    ...API_GO_LIVE,
+    components: hostedComponents("QuickBooks Online"),
+  },
+  "Sage Intacct": {
+    platform: "Sage Intacct",
+    account: `${ACCOUNT} · Sage Intacct sandbox company`,
+    edition: "Sage Intacct",
+    discoveredVia: "Known platform profile + your company settings",
+    extension: "Smart Events can call out, but there's no general-purpose in-product code.",
+    language: "None needed in Sage Intacct. BILL runs the automation (Node.js).",
+    builtIn: "a BILL-hosted automation (Node.js)",
+    installMethod: "BILL-hosted automation, triggered by Sage Intacct Smart Events",
+    route: "api",
+    found: ["1,284 AP bills", "312 vendors", "AP approval policy enabled"],
+    access: [
+      { label: "Read AP bills and vendors" },
+      { label: "Add a Smart Event and update bill status" },
+      { label: "Send payments through BILL", movesMoney: true },
+    ],
+    codeKind: "hosted",
+    codeNote: hostedNote("Sage Intacct"),
+    scheduleLabel: SCHEDULE,
+    ...API_GO_LIVE,
+    components: hostedComponents("Sage Intacct"),
+  },
+};
+
+const ALIASES: Record<string, string> = {
+  qbo: "QuickBooks Online", quickbooks: "QuickBooks Online", "quickbooks online": "QuickBooks Online",
+  netsuite: "NetSuite", "oracle netsuite": "NetSuite", salesforce: "Salesforce", sfdc: "Salesforce",
+  "business central": "Business Central", "dynamics 365": "Business Central", "dynamics 365 business central": "Business Central", bc: "Business Central",
+  "sage intacct": "Sage Intacct", intacct: "Sage Intacct",
+};
+
+/** Your own software: connect the repository, detect its language, open a pull request. */
+function inHouse(name: string): Detection {
+  return {
+    platform: name,
+    account: `${ACCOUNT} · vendor-portal repository`,
+    edition: "Your in-house vendor portal",
+    discoveredVia: "Read-only scan of your code repository",
+    extension: "Your own codebase. The Copilot adds a module and opens a pull request.",
+    language: "JavaScript (Node.js + Express), detected from your repository",
+    builtIn: "JavaScript, matching your repository",
+    installMethod: "Pull request to your repository, reviewed by your engineers",
+    route: "repo",
+    found: ["Node.js 22 · Express API", "bills table in Postgres (1,284 rows)", "Existing approval flag on bills", "Tests run on every pull request"],
+    access: [
+      { label: "Read your repository" },
+      { label: "Open a pull request (your engineers review and merge)" },
+      { label: "Send payments through BILL", movesMoney: true },
+    ],
+    codeKind: "hosted",
+    codeFileName: "src/payments/bill-payments.js",
+    codeNote: "// Added to your vendor portal by BILL Integration Copilot as a pull request for your engineers to review.",
+    scheduleLabel: SCHEDULE,
+    goLiveLabel: "Send pull request to engineers",
+    goLiveDone: "Ready to merge in",
+    components: [
+      { name: "BILL payments module", kind: "src/payments/bill-payments.js", description: "Finds approved bills every Friday and pays them through BILL.", file: "src/payments/bill-payments.js", movesMoney: true },
+      { name: "Payment status route", kind: "POST /webhooks/bill", description: "Receives cleared, returned and failed updates from BILL and updates each bill." },
+      { name: "Friday schedule", kind: "Scheduled job", description: `Runs the payment module ${SCHEDULE}.` },
+      { name: "Bill status columns", kind: "Database migration", description: "Adds bill_payment_id and bill_status to your bills table." },
+      { name: "Payment safety tests", kind: "Test suite", description: "The 8 payment scenarios, added to your tests so they run on every change." },
+    ],
+  };
+}
+
+/** Any other software: discover its API from public developer docs, and let BILL host the automation. */
+function discovered(name: string): Detection {
+  return {
+    platform: name,
+    account: `${ACCOUNT} · ${name} test account`,
+    edition: name,
+    discoveredVia: `${name}'s public developer docs (sample discovery)`,
+    extension: `No in-product code found in ${name}'s docs. Connects through its API and webhooks.`,
+    language: `None needed in ${name}. BILL runs the automation (Node.js).`,
+    builtIn: "a BILL-hosted automation (Node.js)",
+    installMethod: `BILL-hosted automation, connected with ${name} sign-in`,
+    route: "api",
+    found: ["Bills you owe, through the API", "Vendors and their contact details", "Webhooks when records change", "Custom fields on records"],
+    access: [
+      { label: "Read bills and vendors" },
+      { label: "Update bill status" },
+      { label: "Send payments through BILL", movesMoney: true },
+    ],
+    codeKind: "hosted",
+    codeNote: hostedNote(name),
+    scheduleLabel: SCHEDULE,
+    ...API_GO_LIVE,
+    components: hostedComponents(name),
+  };
+}
+
+/** Work out where and how BILL payments can run in any software. */
+export function discover(input: string): Detection {
+  const name = input.trim().replace(/\s+/g, " ");
+  const profile = PROFILES[name] ?? PROFILES[ALIASES[name.toLowerCase()] ?? ""];
+  if (profile) return profile;
+  if (IN_HOUSE.test(name)) return inHouse(name);
+  return discovered(name);
+}
+
+export const CONNECT_LINES = (p: Platform) => {
+  const d = discover(p);
+  if (d.route === "repo") return ["Connecting to your code repository (read-only)…", "Detecting languages and frameworks…", "Finding where bills and approvals live in your code…", "Checking how tests and deploys run…"];
+  if (d.discoveredVia.includes("public developer docs")) return [`Signing in to ${d.platform}…`, `Reading ${d.platform}'s public developer docs…`, "Looking for scripts, plugins, apps, APIs and webhooks…", "Finding bills, vendors and approvals…"];
+  return [`Signing in to your ${d.platform} sandbox…`, "Reading account and edition…", "Finding where custom code can run…", "Checking bills, vendors and approval rules…"];
+};
+
 export const THINKING_LINES = (s: Setup) => [
-  `Reading your goal and ${s.system} connection…`,
-  "Finding approved bills due by Friday…",
-  "Checking payment endpoints…",
+  "Reading your goal…",
+  `Finding approved bills in ${s.platform}…`,
+  "Checking BILL payment options…",
   "Marking which steps move money…",
   "Writing the plan…",
 ];
 
-export const PLAN = (s: Setup): PlanStep[] => [
-  {
-    title: "Sign in and start a session",
-    description: "Authenticate with your sandbox credentials from environment variables.",
-    endpoint: "POST /v3/login",
-    movesMoney: false,
-  },
-  {
-    title: "Fetch approved, unpaid bills due by Friday",
-    description: `Pull only bills that are approved, unpaid and due on or before ${formatDay(nextFriday())}.`,
-    endpoint: "GET /v3/bills?filters=approved,unpaid,due≤Fri",
-    movesMoney: false,
-  },
-  {
-    title: "Re-check each bill's approval right before paying",
-    description: "Approvals can be revoked between the job starting and the payment going out.",
-    endpoint: "GET /v3/bills/{id}",
-    movesMoney: false,
-  },
-  {
-    title: "Create payments with an idempotency key",
-    description: "Send each payment once, even if the job retries after a timeout.",
-    endpoint: "POST /v3/payments",
-    movesMoney: true,
-  },
-  {
-    title: "Listen for payment status webhooks",
-    description: "Receive cleared, returned and failed events, and verify each signature.",
-    endpoint: "POST /webhooks/bill (your server)",
-    movesMoney: false,
-  },
-  {
-    title: `Mark bills paid in ${s.system} only when the payment clears`,
-    description: `Update ${s.system} on the cleared event, not when the payment is created.`,
-    endpoint: `${s.system} API: update bill status`,
-    movesMoney: false,
-  },
-];
+export const PLAN = (s: Setup, d: Detection): PlanStep[] => {
+  const where = d.route === "native" ? `In ${s.platform}` : d.route === "repo" ? "In your app" : "In BILL";
+  return [
+    { title: "Connect securely to BILL", description: d.route === "native" ? `Credentials are stored by your ${s.platform} admin, never in code.` : "Credentials are kept in a secrets vault, never in code.", where, movesMoney: false },
+    { title: "Find approved, unpaid bills due by Friday", description: `Only bills that are approved, unpaid and due on or before ${formatDay(nextFriday())}.`, where, movesMoney: false },
+    { title: "Re-check each bill's approval right before paying", description: "Approvals can be withdrawn between the run starting and the payment going out.", where, movesMoney: false },
+    { title: "Send each payment through BILL, exactly once", description: "Even if the run is retried after a timeout, each bill is paid only once.", where: "BILL payment rails", movesMoney: true },
+    { title: "Listen for payment updates from BILL", description: "Cleared, returned and failed updates arrive automatically and are checked for authenticity.", where, movesMoney: false },
+    { title: `Mark bills paid ${d.route === "repo" ? "in your app" : `in ${s.platform}`} only when the payment clears`, description: `${s.platform} is updated when the money arrives, not when the payment is created.`, where: d.route === "repo" ? "In your app" : `In ${s.platform}`, movesMoney: false },
+  ];
+};
 
 const friday = nextFriday();
 export const SANDBOX_BILLS = [
@@ -102,11 +296,11 @@ export const SCENARIOS: Scenario[] = [
   { id: 1, title: "Happy path: approved bill paid on schedule", firstRun: "pass" },
   {
     id: 2,
-    title: "Job retries after a timeout and tries to pay the same bill twice",
+    title: "Payment run retries after a timeout and tries to pay the same bill twice",
     firstRun: "fail",
     explanation:
-      "There's no idempotency key, so the retry creates a second payment. Northwind Supply would be paid $18,420.00 twice, and you'd have to ask them for the money back.",
-    fixLabel: "Add an idempotency key built from bill ID + scheduled date",
+      "Nothing stops the retry from sending the payment again. Northwind Supply would be paid $18,420.00 twice, and you'd have to ask them for the money back.",
+    fixLabel: "Give each payment a one-time ID (bill + date), so a retry can never pay twice",
     fixId: "idempotency",
   },
   {
@@ -115,7 +309,7 @@ export const SCENARIOS: Scenario[] = [
     firstRun: "fail",
     explanation:
       "Nothing handles returned payments, so NetSuite keeps showing the bill as paid. The vendor never gets the money, and AP doesn't find out until the vendor calls.",
-    fixLabel: "Handle the returned-payment webhook: reopen the bill in NetSuite and alert AP",
+    fixLabel: "When a payment comes back, reopen the bill in NetSuite and alert AP",
     fixId: "returned",
   },
   {
@@ -123,7 +317,7 @@ export const SCENARIOS: Scenario[] = [
     title: "Vendor's bank details changed yesterday",
     firstRun: "warn",
     explanation:
-      "The code pays straight away without pausing to verify. If the change was fraudulent, $7,912.50 would go to someone else's account.",
+      "Payments go out straight away, with no pause to check the change. If the change was fraudulent, $7,912.50 would go to someone else's account.",
     fixLabel: "Hold payments to vendors whose bank details changed in the last 7 days and route them for review",
     fixId: "bankHold",
   },
@@ -132,8 +326,8 @@ export const SCENARIOS: Scenario[] = [
     title: "Approval is rejected after the payment was queued",
     firstRun: "fail",
     explanation:
-      "The code doesn't re-check approval right before paying, so a bill an approver rejected at 9:58 would still be paid at 10:00.",
-    fixLabel: "Re-fetch approval status immediately before creating the payment",
+      "Approval isn't checked again right before paying, so a bill an approver rejected at 9:58 would still be paid at 10:00.",
+    fixLabel: "Check approval again immediately before each payment",
     fixId: "approval",
   },
   { id: 6, title: "Webhooks arrive out of order", firstRun: "pass" },
@@ -148,9 +342,9 @@ export const CHECKS: Check[] = [
     firstRun: "fail",
     scenarioId: 2,
     reason: {
-      fail: "Payments are created without an idempotency key, so retries can pay twice.",
+      fail: "Payments have no one-time ID, so a retry can pay a vendor twice.",
       warn: "",
-      pass: "Each payment carries a key from bill ID + scheduled date.",
+      pass: "Each payment carries a one-time ID from bill + scheduled date.",
     },
   },
   {
@@ -170,7 +364,7 @@ export const CHECKS: Check[] = [
     firstRun: "fail",
     scenarioId: 3,
     reason: {
-      fail: "Returned and failed webhooks are ignored, so the ERP stays out of date.",
+      fail: "Returned and failed payments are ignored, so bills stay marked paid.",
       warn: "",
       pass: "Returned payments reopen the bill and alert AP.",
     },
@@ -186,22 +380,13 @@ export const CHECKS: Check[] = [
       pass: "Vendors with bank changes in the last 7 days are held for review.",
     },
   },
-  { id: "signature", label: "Webhook signatures are verified", firstRun: "pass", reason: { fail: "", warn: "", pass: "HMAC signature checked with a timing-safe compare." } },
-  { id: "backoff", label: "Retries use backoff", firstRun: "pass", reason: { fail: "", warn: "", pass: "Rate limits and server errors back off exponentially." } },
-  { id: "secrets", label: "No secrets in code (environment variables)", firstRun: "pass", reason: { fail: "", warn: "", pass: "Credentials and keys are read from environment variables." } },
+  { id: "signature", label: "Webhook signatures are verified", firstRun: "pass", reason: { fail: "", warn: "", pass: "Only genuine BILL updates are accepted; each one is signature-checked." } },
+  { id: "backoff", label: "Retries use backoff", firstRun: "pass", reason: { fail: "", warn: "", pass: "If BILL is busy, the run waits longer between each retry." } },
+  { id: "secrets", label: "No secrets in code", firstRun: "pass", reason: { fail: "", warn: "", pass: "Credentials stay in the platform secrets vault, not in code." } },
   { id: "audit", label: "Every payment action is logged for audit", firstRun: "pass", reason: { fail: "", warn: "", pass: "Creates, holds, skips and webhooks write a structured audit log." } },
 ];
 
 export const POINTS = { pass: 12.5, warn: 6, fail: 0 } as const;
-
-export const MCP_SNIPPET = `{
-  "mcpServers": {
-    "bill-copilot": {
-      "url": "https://example.invalid/bill-copilot/mcp",
-      "env": { "BILL_ENV": "sandbox" }
-    }
-  }
-}`;
 
 export const HEALTH = {
   payments: 214,
@@ -218,7 +403,7 @@ export const HEALTH = {
   ],
 };
 
-export const REQUEST_ID = "PRA-SBX-24817";
+export const REQUEST_ID = "INS-24817";
 
 export function formatDay(d: Date) {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });

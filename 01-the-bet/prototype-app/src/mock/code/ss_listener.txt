@@ -1,0 +1,46 @@
+/**
+ * @NApiVersion 2.1
+ * @NScriptType Suitelet
+ * @NModuleScope SameAccount
+ *
+ * BILL payment status listener: receives BILL webhooks and keeps vendor bills in sync.
+ * Deployed "available without login" so BILL can reach it; every request is signature-checked.
+ */
+define(["N/record", "./bill_client"], (record, bill) => {
+  const onRequest = ({ request, response }) => {
+@@begin tags=signature
+    if (!bill.verifySignature(request.body, request.headers["x-bill-signature"])) {
+      return response.write("invalid signature");
+    }
+@@end
+    const event = JSON.parse(request.body);
+    const { payment } = event;
+    const billId = payment.externalBillId; // {{SYSTEM}} vendor bill internal ID
+@@begin tags=audit
+    bill.audit("webhook.received", { type: event.type, paymentId: payment.id });
+@@end
+    if (bill.isStale(payment.id, event.createdAt)) return response.write("ok"); // out-of-order event
+
+@@begin tags=returned
+    // Step 6: mark the bill paid in {{SYSTEM}} only when the payment clears
+    if (event.type === "payment.cleared") {
+      const vp = record.transform({ fromType: record.Type.VENDOR_BILL, fromId: billId, toType: record.Type.VENDOR_PAYMENT });
+      vp.setValue({ fieldId: "memo", value: `BILL payment ${payment.id}` });
+      vp.save();
+      record.submitFields({ type: "vendorbill", id: billId, values: { custbody_bill_status: "Paid" } });
+    }
+@@end
+@@begin fix=returned tags=returned
+    // Returned or failed payment (e.g. insufficient funds): reopen the bill and alert AP
+    if (event.type === "payment.returned" || event.type === "payment.failed") {
+      bill.voidVendorPayment(billId, payment.id); // the bill shows as open again
+      record.submitFields({ type: "vendorbill", id: billId, values: { custbody_bill_status: `Returned: ${payment.returnReason}` } });
+      bill.notifyAP(`Payment for bill ${billId} was returned: ${payment.returnReason}`);
+      bill.audit("payment.returned", { billId, reason: payment.returnReason });
+    }
+@@end
+    response.write("ok");
+  };
+
+  return { onRequest };
+});

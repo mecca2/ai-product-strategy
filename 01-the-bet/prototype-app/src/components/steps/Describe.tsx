@@ -1,63 +1,69 @@
-import type { Setup } from "../../types";
-import { EXPERIENCE, GOAL_EXAMPLES, LANGUAGES, SYSTEMS, WORKFLOWS } from "../../mock/data";
+import type { Detection, Setup } from "../../types";
+import { GOAL_EXAMPLES } from "../../mock/data";
 import { Button, Card, StepHeader } from "../ui";
 
-function Select<T extends string>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: T[]; onChange: (v: T) => void }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-200">{label}</label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
-      >
-        {options.map((o) => <option key={o}>{o}</option>)}
-      </select>
-    </div>
-  );
+interface Props {
+  setup: Setup;
+  detection: Detection;
+  onChange: (s: Setup) => void;
+  onBuild: () => void;
 }
 
-export function Describe({ setup, onChange, onBuild }: { setup: Setup; onChange: (s: Setup) => void; onBuild: () => void }) {
-  const set = <K extends keyof Setup>(k: K) => (v: Setup[K]) => onChange({ ...setup, [k]: v });
+export function Describe({ setup, detection, onChange, onBuild }: Props) {
   return (
     <div className="animate-fade-in">
-      <StepHeader eyebrow="Step 1 · Describe" title="What do you want your integration to do?">
-        Describe the payment workflow in plain English. The Copilot plans it, writes the code, and tests it against real-world payment failures before you go live.
+      <StepHeader eyebrow="Step 2 · Describe" title="What should happen?">
+        Say it the way you'd explain it to a colleague. The Copilot plans it, builds it in {setup.platform}, and tests it against real-world payment problems before anything goes live.
       </StepHeader>
-      <Card className="p-5">
-        <div className="grid grid-cols-4 gap-4">
-          <Select id="lang" label="Language" value={setup.language} options={LANGUAGES} onChange={set("language")} />
-          <Select id="system" label="System being connected" value={setup.system} options={SYSTEMS} onChange={set("system")} />
-          <Select id="workflow" label="Workflow type" value={setup.workflow} options={WORKFLOWS} onChange={set("workflow")} />
-          <Select id="exp" label="BILL API experience" value={setup.experience} options={EXPERIENCE} onChange={set("experience")} />
-        </div>
-        <div className="mt-5">
-          <label htmlFor="goal" className="mb-1.5 block text-sm font-medium text-slate-200">Goal</label>
-          <textarea
-            id="goal"
-            rows={3}
-            value={setup.goal}
-            onChange={(e) => set("goal")(e.target.value)}
-            className="w-full resize-none rounded-md border border-slate-700 bg-slate-950 px-3 py-2.5 text-[15px] leading-relaxed text-slate-100 focus:border-indigo-400 focus:outline-none"
-          />
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-400">Examples:</span>
-            {GOAL_EXAMPLES.map((ex) => (
+      <Card className="p-7">
+        <label htmlFor="goal" className="block px-1 text-[12px] font-medium text-ink-3">In plain English</label>
+        <textarea
+          id="goal"
+          rows={3}
+          value={setup.goal}
+          onChange={(e) => onChange({ ...setup, goal: e.target.value })}
+          className="mt-1.5 w-full resize-none rounded-[14px] bg-black/[0.035] px-4 py-3.5 text-[19px] leading-[1.4] tracking-[-0.02em] text-ink transition-shadow focus:bg-white focus:shadow-[0_0_0_3px_rgb(0_113_227/0.35)] focus:outline-none"
+        />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="px-1 text-[12px] text-ink-4">Try</span>
+          {GOAL_EXAMPLES.map((ex) => {
+            const active = setup.goal === ex.goal;
+            return (
               <button
                 key={ex.label}
                 type="button"
                 onClick={() => onChange({ ...setup, goal: ex.goal, workflow: ex.workflow })}
-                className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-200 hover:border-indigo-400 hover:text-white"
+                aria-pressed={active}
+                className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${active ? "bg-accent/10 text-accent" : "bg-black/[0.04] text-ink-2 hover:bg-black/[0.07]"}`}
               >
                 {ex.label}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
-        <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-5">
-          <p className="text-xs text-slate-400">Runs in the BILL sandbox. Nothing here moves real money.</p>
-          <Button onClick={onBuild} disabled={!setup.goal.trim()}>Build it →</Button>
+
+        <div className="mt-7 grid grid-cols-3 gap-3">
+          {[
+            ["Connected to", detection.account, false],
+            ["Workflow", setup.workflow, true],
+            ["Will be built in", detection.language, true],
+          ].map(([k, v, detected]) => (
+            <div key={k as string} className="rounded-[14px] bg-black/[0.035] px-4 py-3">
+              <p className="flex items-center gap-1.5 text-[12px] text-ink-4">
+                {k}
+                {detected && <span className="rounded-full bg-accent/10 px-1.5 text-[10.5px] font-semibold text-accent">Detected</span>}
+              </p>
+              <p className="mt-0.5 truncate text-[15px] font-medium tracking-[-0.01em] text-ink">{v}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 flex items-center justify-between border-t border-hairline pt-6">
+          <p className="flex items-center gap-2 text-[12.5px] text-ink-4">
+            <span className="h-1.5 w-1.5 rounded-full bg-ok-fill" />
+            No coding needed. Your IT team can review everything before it goes live.
+          </p>
+          <Button onClick={onBuild} disabled={!setup.goal.trim()} className="px-5 py-2.5 text-[14px]">Build it</Button>
         </div>
       </Card>
     </div>

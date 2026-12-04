@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "../types";
 import { SUGGESTED_QUESTIONS, type AnswerContext, mockCopilot } from "../mock/copilot";
+import { Sparkle } from "./ui";
 
 interface Props {
   open: boolean;
@@ -10,7 +11,7 @@ interface Props {
 
 export function ChatPanel({ open, onToggle, context }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "copilot", text: "Hi Maya. I'll plan, write and stress-test this integration with you. Ask me anything about a step, or try a question below." },
+    { role: "copilot", text: "Hi Maya. I'll connect to your system, build the payment automation in its own language, test it and install it. No coding needed. Ask me anything about a step, or try a question below." },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,7 +20,7 @@ export function ChatPanel({ open, onToggle, context }: Props) {
 
   useEffect(() => () => window.clearInterval(timer.current), []);
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
   async function ask(question: string) {
@@ -45,50 +46,82 @@ export function ChatPanel({ open, onToggle, context }: Props) {
 
   if (!open) {
     return (
-      <aside className="flex w-12 shrink-0 flex-col items-center border-l border-slate-800 bg-slate-950 pt-3">
-        <button type="button" onClick={onToggle} aria-label="Open Copilot chat" className="rounded-md p-2 text-slate-300 hover:bg-slate-800">
-          <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2h9A2.5 2.5 0 0 1 17 4.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5V14h0A2.5 2.5 0 0 1 3 11.5v-7Z" /></svg>
+      <aside className="glass flex w-14 shrink-0 flex-col items-center border-l border-hairline pt-4">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label="Open Copilot chat"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0071e3] via-[#8e44ec] to-[#e0457b] text-white shadow-md transition-transform hover:scale-105"
+        >
+          <Sparkle className="h-4 w-4" />
         </button>
-        <span className="mt-2 text-[11px] text-slate-400 [writing-mode:vertical-rl]">Copilot</span>
+        <span className="mt-3 text-[11px] font-medium text-ink-3 [writing-mode:vertical-rl]">Copilot</span>
       </aside>
     );
   }
 
   return (
-    <aside aria-label="Copilot chat" className="flex w-[340px] shrink-0 flex-col border-l border-slate-800 bg-slate-950">
-      <div className="flex h-12 items-center justify-between border-b border-slate-800 px-4">
-        <p className="text-sm font-semibold text-slate-100">Copilot</p>
-        <button type="button" onClick={onToggle} aria-label="Collapse Copilot chat" className="rounded-md px-2 py-1 text-xs text-slate-300 hover:bg-slate-800">
-          Collapse →
+    <aside aria-label="Copilot chat" className="glass flex w-[360px] shrink-0 flex-col border-l border-hairline">
+      <div className="flex h-14 items-center justify-between px-4">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#0071e3] via-[#8e44ec] to-[#e0457b] text-white">
+            <Sparkle className="h-3.5 w-3.5" />
+          </span>
+          <div>
+            <p className="text-[14px] font-semibold leading-tight tracking-[-0.01em] text-ink">Copilot</p>
+            <p className="text-[11px] leading-tight text-ink-4">{busy ? "Thinking…" : "Ready"}</p>
+          </div>
+        </div>
+        <button type="button" onClick={onToggle} aria-label="Collapse Copilot chat" className="rounded-full px-2.5 py-1 text-[12px] font-medium text-accent hover:bg-accent/[0.08]">
+          Hide
         </button>
       </div>
-      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+      <div ref={listRef} className="flex-1 space-y-2.5 overflow-y-auto px-4 pb-4" aria-live="polite">
         {messages.map((m, i) => (
-          <div key={i} className={m.role === "user" ? "ml-8 rounded-lg bg-indigo-600 px-3 py-2 text-sm text-white" : "mr-2 whitespace-pre-line rounded-lg bg-slate-900 px-3 py-2 text-sm leading-relaxed text-slate-200 ring-1 ring-slate-800"}>
-            {m.text}
-            {m.streaming && <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-indigo-300 align-middle" />}
+          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div
+              className={
+                m.role === "user"
+                  ? "animate-fade-in max-w-[85%] rounded-[20px] rounded-br-[6px] bg-accent px-3.5 py-2 text-[14px] leading-snug text-white"
+                  : "animate-fade-in max-w-[92%] whitespace-pre-line rounded-[20px] rounded-bl-[6px] bg-black/[0.055] px-3.5 py-2 text-[14px] leading-[1.45] text-ink"
+              }
+            >
+              {m.text}
+              {m.streaming && <span className="ml-0.5 inline-block h-3.5 w-[3px] animate-pulse rounded-full bg-accent align-middle" />}
+            </div>
           </div>
         ))}
       </div>
-      <div className="space-y-2 border-t border-slate-800 p-3">
+      <div className="space-y-2.5 border-t border-hairline p-3">
         <div className="flex flex-col gap-1.5">
           {SUGGESTED_QUESTIONS.map((q) => (
-            <button key={q} type="button" disabled={busy} onClick={() => ask(q)} className="rounded-md border border-slate-700 px-2.5 py-1.5 text-left text-xs text-slate-200 hover:border-indigo-400 hover:text-white disabled:opacity-50">
+            <button
+              key={q}
+              type="button"
+              disabled={busy}
+              onClick={() => ask(q)}
+              className="rounded-[12px] bg-white/70 px-3 py-2 text-left text-[12.5px] leading-snug text-ink-2 shadow-[0_0_0_1px_rgb(0_0_0/0.06)] transition-colors hover:bg-white hover:text-accent disabled:opacity-50"
+            >
               {q}
             </button>
           ))}
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="flex gap-2">
+        <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="relative flex items-center">
           <label htmlFor="chat-input" className="sr-only">Ask the Copilot</label>
           <input
             id="chat-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about this integration…"
-            className="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+            placeholder="Ask about this integration"
+            className="h-10 min-w-0 flex-1 rounded-full bg-white pl-4 pr-11 text-[14px] text-ink shadow-[0_0_0_1px_rgb(0_0_0/0.1)] placeholder:text-ink-4 focus:shadow-[0_0_0_3px_rgb(0_113_227/0.35)] focus:outline-none"
           />
-          <button type="submit" disabled={busy || !input.trim()} className="rounded-md bg-indigo-600 px-3 text-sm font-medium text-white hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-400">
-            Ask
+          <button
+            type="submit"
+            aria-label="Ask"
+            disabled={busy || !input.trim()}
+            className="absolute right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white transition-opacity disabled:opacity-30"
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" /></svg>
           </button>
         </form>
       </div>

@@ -15,67 +15,71 @@ export function Review({ review, firstScore, unverified, onViewInCode, onBackToS
   if (!review) {
     return (
       <div className="animate-fade-in">
-        <StepHeader eyebrow="Step 5 · Review" title="Payment-safety review" />
-        <Card className="p-6 text-sm text-slate-300">Run the payment simulation first. The review scores what the simulation proved.</Card>
+        <StepHeader eyebrow="Step 6 · Review" title="Payment-safety review" />
+        <Card className="p-8 text-[15px] text-ink-3">Run the sandbox tests first. The review scores what the tests proved.</Card>
       </div>
     );
   }
   const { checks, score } = review;
-  const color = score === 100 ? "text-emerald-300" : score >= 75 ? "text-amber-300" : "text-red-300";
-  const stroke = score === 100 ? "stroke-emerald-400" : score >= 75 ? "stroke-amber-400" : "stroke-red-400";
+  const color = score === 100 ? "text-ok" : score >= 75 ? "text-caution" : "text-danger";
+  const ring = score === 100 ? "#34c759" : score >= 75 ? "#ff9f0a" : "#ff3b30";
   const open = checks.filter((c) => c.status !== "pass").length;
   return (
     <div className="animate-fade-in">
-      <StepHeader eyebrow="Step 5 · Review" title="Payment-safety review">
-        Your code scored against BILL's payment-safety checklist. Pass = 12.5 points, warning = 6, fail = 0.
+      <StepHeader eyebrow="Step 6 · Review" title="Payment-safety review">
+        What the Copilot built, scored against BILL's payment-safety checklist. Pass = 12.5 points, warning = 6, fail = 0.
       </StepHeader>
 
-      <div className="mb-4 flex gap-4">
-        <Card className="flex items-center gap-5 p-5">
-          <div className="relative h-24 w-24">
-            <svg viewBox="0 0 36 36" className="h-24 w-24 -rotate-90" aria-hidden>
-              <circle cx="18" cy="18" r="15.9" fill="none" className="stroke-slate-800" strokeWidth="3" />
-              <circle cx="18" cy="18" r="15.9" fill="none" className={`${stroke} transition-all duration-700`} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${score} 100`} />
+      <div className="mb-5 flex gap-4">
+        <Card className="flex items-center gap-6 p-6">
+          <div className="relative h-28 w-28">
+            <svg viewBox="0 0 36 36" className="h-28 w-28 -rotate-90" aria-hidden>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgb(0 0 0 / 0.06)" strokeWidth="3.2" />
+              <circle
+                cx="18" cy="18" r="15.9" fill="none" stroke={ring} strokeWidth="3.2" strokeLinecap="round"
+                strokeDasharray={`${score} 100`} className="transition-all duration-1000 ease-out"
+                style={{ filter: `drop-shadow(0 0 3px ${ring}66)` }}
+              />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className={`text-2xl font-bold tabular-nums ${color}`}>{score}</span>
-              <span className="text-[10px] text-slate-400">/ 100</span>
+              <span className={`text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${color}`}>{score}</span>
+              <span className="mt-0.5 text-[11px] text-ink-4">of 100</span>
             </div>
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-100">Readiness score</p>
+            <p className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Readiness score</p>
             {firstScore !== null && firstScore !== score && (
-              <p className="mt-0.5 text-sm text-slate-300">Up from <span className="tabular-nums">{firstScore}</span> before fixes</p>
+              <p className="mt-0.5 text-[14px] text-ink-3">Up from <span className="tabular-nums">{firstScore}</span> before fixes</p>
             )}
-            <p className="mt-0.5 text-sm text-slate-300">{open === 0 ? "Every check passes." : `${open} check${open > 1 ? "s" : ""} need attention.`}</p>
+            <p className="mt-0.5 text-[14px] text-ink-3">{open === 0 ? "Every check passes." : `${open} check${open > 1 ? "s" : ""} need attention.`}</p>
           </div>
         </Card>
         {unverified && (
-          <Card className="flex flex-1 items-center justify-between gap-4 border-sky-500/30 bg-sky-500/5 p-5">
-            <p className="text-sm text-sky-100">You've applied fixes that haven't been verified yet. Re-run the simulation to update the score.</p>
-            <Button variant="secondary" onClick={onBackToSimulate}>Go to simulation</Button>
-          </Card>
+          <div className="flex flex-1 items-center justify-between gap-4 rounded-[20px] bg-indigo-apple/[0.08] p-6">
+            <p className="text-[14px] text-ink-2">You've applied fixes that haven't been verified yet. Re-run the tests to update the score.</p>
+            <Button variant="secondary" onClick={onBackToSimulate}>Go to tests</Button>
+          </div>
         )}
       </div>
 
-      <Card className="divide-y divide-slate-800">
-        {checks.map((c) => (
-          <div key={c.id} className="flex items-center gap-4 px-5 py-3">
+      <Card className="overflow-hidden">
+        {checks.map((c, i) => (
+          <div key={c.id} className={`flex items-center gap-4 px-6 py-3.5 ${i ? "border-t border-hairline" : ""}`}>
             <StatusPill status={c.status} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-slate-100">{c.label}</p>
-              <p className="text-xs text-slate-300">
+              <p className="text-[14px] font-medium tracking-[-0.01em] text-ink">{c.label}</p>
+              <p className="text-[12.5px] text-ink-3">
                 {c.reason[c.status]}
-                {c.scenarioId && <span className="text-slate-400"> · Scenario {c.scenarioId}</span>}
+                {c.scenarioId && <span className="text-ink-4"> · Scenario {c.scenarioId}</span>}
               </p>
             </div>
-            <Button variant="ghost" className="shrink-0 px-1 text-xs" onClick={() => onViewInCode(c.id, c.status)}>View in code</Button>
+            <Button variant="ghost" className="shrink-0 px-3 py-1 text-[12.5px]" onClick={() => onViewInCode(c.id, c.status)}>See where it’s handled</Button>
           </div>
         ))}
       </Card>
 
-      <div className="mt-5 flex justify-end">
-        <Button onClick={onNext}>Continue to go live →</Button>
+      <div className="mt-7 flex justify-end">
+        <Button onClick={onNext} className="px-5 py-2.5 text-[14px]">Continue to go live</Button>
       </div>
     </div>
   );

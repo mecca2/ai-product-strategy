@@ -1,10 +1,10 @@
 /**
  * Mock Copilot. Every "AI" behavior in the prototype goes through this interface,
- * so a real model (or the real BILL sandbox) can replace it later without touching the UI.
+ * so a real model (and real platform connectors) can replace it later without touching the UI.
  * All output is deterministic.
  */
-import type { Check, CodeLine, CodeTab, DiffLine, FixId, PlanStep, Scenario, Setup, Status } from "../types";
-import { CHECKS, PLAN, POINTS, SCENARIOS, THINKING_LINES } from "./data";
+import type { Check, CodeFiles, Detection, DiffLine, FixId, Platform, PlanStep, Scenario, Setup, Status } from "../types";
+import { CHECKS, CONNECT_LINES, PLAN, POINTS, SCENARIOS, THINKING_LINES, discover } from "./data";
 import { assemble, diffFor } from "./code";
 
 export interface ReviewResult {
@@ -16,19 +16,25 @@ export interface AnswerContext {
   stepName: string;
   passed: number | null;
   score: number | null;
-  system: string;
+  platform: Platform;
+  detection: Detection | null;
 }
 
 export interface Copilot {
-  plan(setup: Setup): Promise<{ thinking: string[]; steps: PlanStep[] }>;
-  generateCode(setup: Setup, fixes: ReadonlySet<FixId>): Promise<Record<CodeTab, CodeLine[]>>;
+  /** Connect to the platform and work out where and in what language code can run. */
+  detect(platform: Platform): Promise<{ progress: string[]; detection: Detection }>;
+  plan(setup: Setup, detection: Detection): Promise<{ thinking: string[]; steps: PlanStep[] }>;
+  generateCode(detection: Detection, fixes: ReadonlySet<FixId>): Promise<CodeFiles>;
   runScenarios(setup: Setup, fixes: ReadonlySet<FixId>): Promise<{ scenario: Scenario; status: Status }[]>;
-  applyFix(setup: Setup, fixes: ReadonlySet<FixId>, fix: FixId, tab: CodeTab): Promise<DiffLine[]>;
+  applyFix(detection: Detection, fixes: ReadonlySet<FixId>, fix: FixId): Promise<DiffLine[]>;
   review(results: Record<number, Status>): Promise<ReviewResult>;
+  /** Install the generated components into the platform (sandbox or production). */
+  install(detection: Detection, target: "sandbox" | "production"): Promise<string[]>;
   answer(question: string, ctx: AnswerContext): Promise<string>;
 }
 
-const swap = (text: string, setup: Setup) => text.replaceAll("NetSuite", setup.system);
+const swap = (text: string, setup: Setup) =>
+  text.replaceAll("NetSuite", discover(setup.platform).route === "repo" ? "your app" : setup.platform);
 
 export function scenariosFor(setup: Setup): Scenario[] {
   return SCENARIOS.map((s) => ({
@@ -43,30 +49,37 @@ export function scoreFor(results: Record<number, Status>): ReviewResult {
     ...c,
     status: c.scenarioId ? results[c.scenarioId] ?? c.firstRun : c.firstRun,
   }));
-  const score = Math.round(checks.reduce((sum, c) => sum + POINTS[c.status], 0));
-  return { checks, score };
+  return { checks, score: Math.round(checks.reduce((sum, c) => sum + POINTS[c.status], 0)) };
 }
 
 export const SUGGESTED_QUESTIONS = [
   "Why did the duplicate payment test fail?",
-  "What does a returned payment mean for my ERP?",
-  "What do I need for production access?",
+  "What will this install in my system?",
+  "Do I need a developer or IT?",
 ];
 
 function scripted(question: string, ctx: AnswerContext): string | null {
+  const p = ctx.platform;
+  const d = ctx.detection ?? discover(p);
   switch (question) {
     case SUGGESTED_QUESTIONS[0]:
-      return "Your Friday job retries when BILL is slow to respond. In the first version, every retry created a brand-new payment. If the first request had actually gone through, Northwind Supply would have been paid $18,420.00 twice, and getting that back means asking the vendor for a refund.\n\nThe fix sends an idempotency key built from the bill ID and the scheduled date. If the same request arrives twice, BILL returns the original payment instead of creating a second one.";
-    case SUGGESTED_QUESTIONS[1]:
-      return `A payment can go out on Friday and come back a few days later, most often because the funding account didn't have enough money. The vendor never receives it.\n\nYour first version ignored that event, so ${ctx.system} would keep showing the bill as paid. AP would believe the vendor was paid and might only find out when the vendor calls. The fix listens for the returned-payment webhook, reopens the bill in ${ctx.system} with the return reason, and alerts AP so they can pay again once funds are in place.`;
+      return "Your Friday run tries again if BILL is slow to respond. In the first version, every retry sent a brand-new payment. If the first one had actually gone through, Northwind Supply would have been paid $18,420.00 twice, and getting that back means asking the vendor for a refund.\n\nThe fix gives each payment a one-time ID made from the bill and the scheduled date. If the same payment is sent twice, BILL recognizes it and doesn't pay again.";
+    case SUGGESTED_QUESTIONS[1]: {
+      const list = d.components.map((c) => `• ${c.name} (${c.kind})`).join("\n");
+      const where = d.route === "native"
+        ? `Everything runs inside ${p}, written in ${d.language}. I picked that because it's what ${p} runs natively.`
+        : d.route === "repo"
+          ? `I'll add this to your own app's code, in ${d.language}, as a pull request your engineers review and merge.`
+          : `${p} doesn't run custom code, so the automation runs in BILL and connects to ${p} through its API and webhooks. Any software with an API works this way.`;
+      return `${where}\n\n${list}\n\nEverything is tested in your sandbox first, and you can uninstall all of it in one click.`;
+    }
     case SUGGESTED_QUESTIONS[2]: {
-      const now =
-        ctx.passed === null
-          ? "You haven't run the simulation yet, so that's the next thing to do."
-          : ctx.score === 100
-            ? `Right now ${ctx.passed}/8 scenarios pass and your score is 100, so you're ready to request access.`
-            : `Right now ${ctx.passed}/8 scenarios pass and your score is ${ctx.score}. Apply the remaining fixes and re-run to get there.`;
-      return `Three things:\n1. All 8 payment scenarios pass in the sandbox.\n2. A readiness score of 100 on the payment-safety checklist.\n3. A production access request from the Go live step.\n\nIntegrations that meet the first two are eligible for fast-track review. ${now}`;
+      const admin = d.route === "native"
+        ? `You'll need your ${p} admin once, to approve the connection and add the BILL credentials to ${p}'s secrets vault.`
+        : d.route === "repo"
+          ? "For your own app, your engineers review and merge the pull request. They don't have to write it."
+          : `You'll need your ${p} admin once, to approve the ${p} sign-in. BILL keeps the credentials, so nothing is stored in ${p}.`;
+      return `No developer needed. You describe what you want, and I write, test and install it.\n\n${admin} After that, production installs are unlocked by the safety review: all 8 scenarios passing and a score of 100.${ctx.score !== null && ctx.score < 100 ? ` You're at ${ctx.score} now.` : ""} If your IT team wants to look, the code is one click away on the Build step.`;
     }
     default:
       return null;
@@ -74,24 +87,24 @@ function scripted(question: string, ctx: AnswerContext): string | null {
 }
 
 const STEP_HINTS: Record<string, string> = {
-  Describe: "describe your workflow in plain English and click Build it.",
+  Connect: "type any software you use, or pick one, and connect it.",
+  Describe: "say what you want in plain English and click Build it.",
   Plan: "check the plan, especially the step tagged Moves money.",
-  Code: "review the generated code, then run the payment simulation.",
-  Simulate: "expand any failing scenario to see what broke and apply the fix.",
-  Review: "each checklist item links to the exact lines in your code.",
-  "Go live": "once everything passes, you can request production access.",
+  Build: "these are the pieces I'll install. Your IT team can view the code.",
+  Test: "expand any failing scenario to see what went wrong and fix it.",
+  Review: "every checklist item links to the exact place it's handled.",
+  "Go live": "once everything passes, you can install in production.",
 };
 
 export const mockCopilot: Copilot = {
-  async plan(setup) {
-    return { thinking: THINKING_LINES(setup), steps: PLAN(setup) };
+  async detect(platform) {
+    return { progress: CONNECT_LINES(platform), detection: discover(platform) };
   },
-  async generateCode(setup, fixes) {
-    return {
-      "Node.js": assemble("Node.js", setup, fixes),
-      Python: assemble("Python", setup, fixes),
-      cURL: assemble("cURL", setup, fixes),
-    };
+  async plan(setup, detection) {
+    return { thinking: THINKING_LINES(setup), steps: PLAN(setup, detection) };
+  },
+  async generateCode(detection, fixes) {
+    return assemble(detection, fixes);
   },
   async runScenarios(setup, fixes) {
     return scenariosFor(setup).map((scenario) => ({
@@ -99,11 +112,18 @@ export const mockCopilot: Copilot = {
       status: scenario.fixId && fixes.has(scenario.fixId) ? "pass" : scenario.firstRun,
     }));
   },
-  async applyFix(setup, fixes, fix, tab) {
-    return diffFor(tab, setup, fixes, fix);
+  async applyFix(detection, fixes, fix) {
+    return diffFor(detection, fixes, fix);
   },
   async review(results) {
     return scoreFor(results);
+  },
+  async install(detection, target) {
+    if (target === "sandbox") return [`Installing ${detection.components.length} components in a test environment…`];
+    if (detection.route === "repo") {
+      return ["Creating branch bill-copilot/friday-payments…", ...detection.components.map((c) => `Adding ${c.name} (${c.kind})…`), "Running your test suite: all checks pass…", "Opening pull request for your engineers…", "Production payment access approved (fast-track)…"];
+    }
+    return [...detection.components.map((c) => `Installing ${c.name} (${c.kind})…`), "Registering BILL payment updates…", `Scheduling the first run: ${detection.scheduleLabel.replace("Fridays", "Friday")}…`, "Production payment access approved (fast-track)…"];
   },
   async answer(question, ctx) {
     return (

@@ -9,11 +9,11 @@ const PATTERNS: Record<Lang, RegExp> = {
 };
 
 const CLASSES = [
-  "text-slate-400 italic",  // comment
-  "text-emerald-300",       // string
-  "text-amber-300",         // number
-  "text-violet-300",        // keyword
-  "text-sky-300",           // call / variable
+  "text-[#7f8c98] italic",  // comment
+  "text-[#fc6a5d]",         // string
+  "text-[#d0bf69]",         // number
+  "text-[#fc5fa3] font-medium", // keyword
+  "text-[#67b7a4]",         // call / variable
 ];
 
 export function highlightLine(text: string, lang: Lang): ReactNode[] {
