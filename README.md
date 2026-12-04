@@ -21,13 +21,13 @@
 
 **What we're building, for whom, why now.**
 
-- **Product:**
-- **AI Value Archetype:**
-- **Vulnerability Scores:** Moat __/5 · Data __/5 · Platform __/5
-- **Top Risk:**
-- **Confidence:** H / M / L
-- **Prototype:** [link]
-- **Kill Criteria:**
+- **Product:** BILL Integration Copilot, the AI core of the BILL Builder Platform for building, testing and safely launching money-movement integrations
+- **AI Value Archetype:** Copilot
+- **Vulnerability Scores:** Moat 4/5 · Data 4/5 · Platform 3/5 (1 = pain · 5 = strong)
+- **Top Risk:** The moat depends on BILL tying production access to the Copilot's safety review, a policy decision not yet made
+- **Confidence:** M
+- **Prototype:** [mecca2.github.io/ai-product-strategy](https://mecca2.github.io/ai-product-strategy/) (built from the spec in [`01-the-bet/prototype.md`](01-the-bet/prototype.md))
+- **Kill Criteria:** Stop or reframe if fewer than 40% of pilot developers finish simulation and review within 30 days, time to production drops less than 30% after 60 days, or the review misses more than 1 in 20 seeded payment bugs
 
 → Details: [`01-the-bet/`](01-the-bet/)
 

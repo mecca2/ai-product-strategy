@@ -3,42 +3,51 @@
 ## Product
 <!-- Name the product you're diagnosing. Real product at your company — not a hypothetical. -->
 
-**Product:**
-**Your Role:**
+**Product:** BILL Integration Copilot, the AI core of the BILL Builder Platform for building money-movement integrations. A developer describes the payment workflow they want ("pay approved bills from our ERP every Friday"). The Copilot plans the endpoints and writes the code, then does what only BILL can do: it runs the integration through realistic payment scenarios in the sandbox (returns, failed vendor bank verification, rejected approvals, duplicate attempts), reviews it against BILL's payment-safety checklist, and becomes the fast path to production access. It works inside the developer's editor (Claude Code, Cursor) through BILL's MCP tools, not only in the portal.
+**Your Role:** Product Manager
 
 ---
 
 ## Scores
+> Draft, scored from a PM's outside-in view using public information only; correct anything that doesn't match internal data.
+> Convention (from the M1 slide): 1 = pain · 5 = strong, on all three axes. A low Platform Exposure score means *highly exposed*.
 
-### Contextual Moat — __/5
+### Contextual Moat — 4/5
 *Workflow depth × switching cost. Would users leave in a weekend if a competitor showed up?*
 
-**Score rationale:**
+**Score rationale:** When code moves real money, a bug means a duplicate payment or an unpaid vendor, so developers lean toward the tool from the company that runs the payment rails rather than a generic coding agent. The Copilot sits on the critical path to go-live: payment simulation and safety review lead straight to production access, and after launch it keeps watching integration health (failed payments, webhook errors). That depth can't be copied from outside, because it needs BILL's sandbox, payment rules and production keys. Not a 5: this only holds if BILL ties production access to the safety review. If the review is optional, developers skip it; if it's slow, it becomes friction.
 
-**Named attacker (from partner challenge):**
+**Named attacker (from partner challenge):** Unified.to, which offers BILL access through one unified API and MCP server. A developer can reach BILL that way and skip BILL's review and the Copilot entirely. *(Replace/confirm after partner challenge.)*
 
 ---
 
-### Data Advantage — __/5
+### Data Advantage — 4/5
 *Proprietary signal that compounds with usage. What do you see that OpenAI doesn't?*
 
-**Score rationale:**
+**Score rationale:** Every simulated payment, safety review and post-launch failure shows how money-movement integrations break, tied to real payment outcomes (returns, holds, failed bank verifications) that only BILL sees. Each integration that goes live makes the next review sharper, so the advantage compounds, and no AI lab or coding tool has this data. Not a 5: the number of integrations is small compared with consumer-scale data, and the "how to call the API" knowledge stays public.
 
-**Named attacker (from partner challenge):**
+**Named attacker (from partner challenge):** Ramp. It runs its own bill pay and card rails, offers its own MCP server that coding agents can connect to, and has a path for building and listing integrations, so it sees comparable payment-outcome data across more of a customer's spend. *(Replace/confirm after partner challenge.)*
 
 ---
 
-### Platform Exposure — __/5
+### Platform Exposure — 3/5
 *Encroachment risk × pivot speed. If Apple/Google/OpenAI ships your hero feature native — then what?*
 
-**Score rationale:**
+**Score rationale:** Code generation is still a commodity: developers write code in Claude Code, Cursor and GitHub Copilot, and those tools keep improving. The change is that the Copilot no longer competes with them. It ships inside them as BILL MCP tools, and its hero feature is payment simulation, safety review and production access, which no AI platform can ship without BILL's rails. Remaining exposure: Anthropic, OpenAI and Cursor own the surface and decide how tools appear, and if their agents get good enough at payment code, developers may see less need for the review.
 
-**Named attacker (from partner challenge):**
+**Named attacker (from partner challenge):** Claude Code and Cursor, which own the developer's workspace and could make BILL's tools feel optional for simple integrations. *(Replace/confirm after partner challenge.)*
 
 ---
 
 ## Top Vulnerability
-<!-- One line: what's the single biggest strategic risk? -->
+The moat rests on a BILL policy decision that hasn't been made yet: tying production access to the Copilot's safety review. If the review is optional, developers skip it; if it's mandatory but slow, they route around it through unified APIs.
 
 ## Confidence Level
-<!-- H / M / L — how confident are you in this bet after the diagnostic? -->
+**M**: much stronger than a portal-only Copilot, but it depends on that policy decision and on the reviews being accurate enough that BILL trusts them with real money.
+
+---
+
+## Notes for M2 and beyond
+- **M2 (The Moat):** design the flywheel around payment outcomes, not code generation (`02-the-moat/data-flywheel.md`).
+- **M5 (The Guardrails):** an AI that approves money-movement code carries real liability. If it passes a bug that double-pays vendors, BILL owns that.
+- **Expected partner challenge:** Moat 4/5, and whether a required review is a moat or just a toll booth.
