@@ -207,7 +207,7 @@ function inHouse(name: string): Detection {
     ],
     codeKind: "hosted",
     codeFileName: "src/payments/bill-payments.js",
-    codeNote: "// Added to your vendor portal by BILL Integration Copilot as a pull request for your engineers to review.",
+    codeNote: "// Added to your vendor portal by Payment Automation Copilot as a pull request for your engineers to review.",
     scheduleLabel: SCHEDULE,
     goLiveLabel: "Send pull request to engineers",
     goLiveDone: "Ready to merge in",

@@ -38,23 +38,29 @@
 
 ## Encroachment Threat Assessment
 
+> Estimates, not research. Timelines and percentages are judgment calls.
+
 ### 1. Platform Encroachment
-**Attacker:**
-**Vector:**
-**Time-to-threat:**
-**% of value at risk:**
+**Attacker:** Claude Code / Microsoft Copilot
+**Vector:** Finance teams describe a payment run in plain English and Microsoft builds it inside their ERP.
+**Time-to-threat:** 6-12 months
+**% of value at risk:** ~35%. Building from plain English becomes free. Testing, the safety review and production access stay ours.
 
 ### 2. Vertical Competitor
-**Attacker:**
-**Vector:**
-**Time-to-threat:**
-**% of value at risk:**
+**Attacker:** Ramp
+**Vector:** Payment automation that runs on Ramp's own bill pay and card rails.
+**Time-to-threat:** 3-6 months
+**% of value at risk:** ~20%. Only customers willing to switch rails, but they're the fast-growing ones.
+**Data they have that we don't:** Card and employee spend alongside bills, so they see more of each customer's money.
 
 ### 3. Adjacent Expansion
-**Attacker:**
-**Vector:**
-**Time-to-threat:**
-**% of value at risk:**
+**Attacker:** Workato, Zapier and Unified.to
+**Vector:** A ready-made "weekly payment run" template that calls BILL's API and skips our review.
+**Time-to-threat:** 3-6 months
+**% of value at risk:** ~25%. They take simple automations. They don't see payment results, so they can't learn what breaks.
+**Distribution advantage:** Already connected to the customer's ERP and approved by IT.
+
+**What decides all three:** whether BILL requires the safety review before going live. If it does, every attacker has to go through us.
 
 ---
 
@@ -62,9 +68,9 @@
 
 *Your partner played the Big Tech attacker. What was their plan to kill you?*
 
-**Attacker:**
-**Attack vector (target the weakest loop):**
-**Weeks 1-4 - what they ship:**
-**Weeks 5-8 - how they poach users:**
-**Weeks 9-12 - why users don't come back:**
-**Your defense:**
+**Attacker:** Pampa - Meta Muse 
+**Attack vector (target the weakest loop):** Domain context 
+**Weeks 1-4 - what they ship:** Currated payment integrations as in chat 
+**Weeks 5-8 - how they poach users:** Ability to automate payments using muse to generate the integrations 
+**Weeks 9-12 - why users don't come back:** Muse extends payments to other business critical skills that business needs to operate 
+**Your defense:** Regulatory, learning curve within the payment 

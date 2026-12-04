@@ -21,7 +21,7 @@
 
 **What we're building, for whom, why now.**
 
-- **Product:** BILL Integration Copilot, the AI core of the BILL Builder Platform for building, testing and safely launching money-movement integrations
+- **Product:** Payment Automation Copilot, the AI core of the BILL Builder Platform for building, testing and safely launching money-movement integrations
 - **AI Value Archetype:** Copilot
 - **Vulnerability Scores:** Moat 4/5 · Data 4/5 · Platform 3/5 (1 = pain · 5 = strong)
 - **Top Risk:** The moat depends on BILL tying production access to the Copilot's safety review, a policy decision not yet made

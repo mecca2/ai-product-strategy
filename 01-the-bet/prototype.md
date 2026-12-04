@@ -1,7 +1,7 @@
 # The Prototype Bet
 
 ## What I Built
-A clickable prototype of the BILL Integration Copilot. A developer describes a payment workflow in plain English. The Copilot plans it, writes the code, runs it through realistic payment failures in the sandbox, fixes what breaks, and gets the integration ready for production access.
+A clickable prototype of the Payment Automation Copilot. A developer describes a payment workflow in plain English. The Copilot plans it, writes the code, runs it through realistic payment failures in the sandbox, fixes what breaks, and gets the integration ready for production access.
 
 ## Tool Used
 Claude Code (built from the spec in this file)
@@ -34,7 +34,7 @@ Stop or reframe the bet if any of these happen:
 
 ## Summary prompt (course format)
 ```
-Build me a web app prototype for an AI copilot product called BILL Integration Copilot.
+Build me a web app prototype for an AI copilot product called Payment Automation Copilot.
 
 Who: Developers at software companies and mid-market businesses building payment integrations on BILL
 Core task: Turn a plain-English payment workflow into code that is tested against real-world payment failures and ready for production
@@ -62,7 +62,7 @@ Clean UI. Dark theme. One page. No login.
 Maya, a backend developer at a mid-market distributor. Goal: "Pay approved bills from NetSuite every Friday, and mark them paid in NetSuite when the payment clears."
 
 ## Layout
-- **Header:** product name "BILL Integration Copilot", today's date, and a "Sandbox" environment badge. Use the product name as text only, with no logos or brand assets.
+- **Header:** product name "Payment Automation Copilot", today's date, and a "Sandbox" environment badge. Use the product name as text only, with no logos or brand assets.
 - **Left rail:** a stepper with six steps (Describe → Plan → Code → Simulate → Review → Go live), with checkmarks as each step completes.
 - **Main panel:** the current step.
 - **Right panel:** a Copilot chat panel that can be collapsed (see "Copilot chat").

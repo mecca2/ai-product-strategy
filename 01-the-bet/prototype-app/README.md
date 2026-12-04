@@ -1,4 +1,4 @@
-# BILL Integration Copilot: clickable prototype
+# Payment Automation Copilot: clickable prototype
 
 A front-end-only demo, first built from the spec in [`../prototype.md`](../prototype.md) and since extended for non-technical users.
 

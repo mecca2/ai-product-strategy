@@ -4,7 +4,7 @@
  * @NModuleScope SameAccount
  *
  * BILL Friday payment run: pays approved vendor bills due by Friday through BILL.
- * Installed in {{SYSTEM}} by BILL Integration Copilot. BILL endpoint names are illustrative.
+ * Installed in {{SYSTEM}} by Payment Automation Copilot. BILL endpoint names are illustrative.
  */
 define(["N/search", "N/record", "N/runtime", "./bill_client"], (search, record, runtime, bill) => {
   const execute = () => {

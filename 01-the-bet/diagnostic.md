@@ -3,7 +3,7 @@
 ## Product
 <!-- Name the product you're diagnosing. Real product at your company — not a hypothetical. -->
 
-**Product:** BILL Integration Copilot, the AI core of the BILL Builder Platform for building money-movement integrations. A developer describes the payment workflow they want ("pay approved bills from our ERP every Friday"). The Copilot plans the endpoints and writes the code, then does what only BILL can do: it runs the integration through realistic payment scenarios in the sandbox (returns, failed vendor bank verification, rejected approvals, duplicate attempts), reviews it against BILL's payment-safety checklist, and becomes the fast path to production access. It works inside the developer's editor (Claude Code, Cursor) through BILL's MCP tools, not only in the portal.
+**Product:** Payment Automation Copilot, the AI core of the BILL Builder Platform for building money-movement integrations. A developer describes the payment workflow they want ("pay approved bills from our ERP every Friday"). The Copilot plans the endpoints and writes the code, then does what only BILL can do: it runs the integration through realistic payment scenarios in the sandbox (returns, failed vendor bank verification, rejected approvals, duplicate attempts), reviews it against BILL's payment-safety checklist, and becomes the fast path to production access. It works inside the developer's editor (Claude Code, Cursor) through BILL's MCP tools, not only in the portal.
 **Your Role:** Product Manager
 
 ---
