@@ -48,6 +48,7 @@ The moat rests on a BILL policy decision that hasn't been made yet: tying produc
 ---
 
 ## Notes for M2 and beyond
+- **Requirement:** Model-agnostic. All AI calls go through OpenRouter (or an equivalent router), never one vendor's API directly, so any model can be swapped in.
 - **M2 (The Moat):** design the flywheel around payment outcomes, not code generation (`02-the-moat/data-flywheel.md`).
 - **M5 (The Guardrails):** an AI that approves money-movement code carries real liability. If it passes a bug that double-pays vendors, BILL owns that.
 - **Expected partner challenge:** Moat 4/5, and whether a required review is a moat or just a toll booth.

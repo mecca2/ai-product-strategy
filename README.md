@@ -24,6 +24,7 @@
 - **Product:** Payment Automation Copilot, the AI core of the BILL Builder Platform for building, testing and safely launching money-movement integrations
 - **AI Value Archetype:** Copilot
 - **Vulnerability Scores:** Moat 4/5 · Data 4/5 · Platform 3/5 (1 = pain · 5 = strong)
+- **Requirement:** Model-agnostic. All AI calls go through OpenRouter (or an equivalent router), never one vendor's API directly, so any model can be swapped in.
 - **Top Risk:** The moat depends on BILL tying production access to the Copilot's safety review, a policy decision not yet made
 - **Confidence:** M
 - **Prototype:** [mecca2.github.io/ai-product-strategy](https://mecca2.github.io/ai-product-strategy/) (built from the spec in [`01-the-bet/prototype.md`](01-the-bet/prototype.md))
