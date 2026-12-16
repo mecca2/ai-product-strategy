@@ -5,15 +5,14 @@
 # Cost Curve & Pricing Strategy
 
 ## Cost Model
+Feature	Complexity	Model tier	Cost/req	Volume %	Weighted
+Monitoring alerts for integration anomolies 	Simple	Small	$0.003	65%	$0.002
+Copilot chat, test scenarios, fixes, Launch Plan	Medium	Mid	$0.050	20%	$0.010
+Code planning, incident root cause	Complex	Frontier	$0.480	15%	$0.072
+Blended				100%	$0.084
 
-| Cost Category | Per-User/Month | Notes |
-|--------------|----------------|-------|
-| Inference (primary model) | | Mid + Frontier, ~$0.05–0.48/req |
-| Inference (cascading/triage) | | Small, ~$0.003/req (monitoring alerts) |
-| Infrastructure | | |
-| Data/storage | | |
-| Human-in-the-loop | | |
-| **Total AI COGS** | | Blended ~$0.084/req |
+
+
 
 ## Cascading Strategy
 <!-- Cheap model → frontier model routing logic -->
@@ -51,8 +50,8 @@ Per live integration per month (one-time build fees spread over 12 months).
 
 **After (AI-enabled):**
 - Revenue: $0 base + $99 × 1 live integration = $99/mo
-- COGS: $30/mo (variable: monitoring, AI build cost spread over 12 months, hosting)
-- Gross margin: 70%
+- COGS: $50/mo (variable: monitoring, AI build cost spread over 12 months, hosting)
+- Gross margin: 50%
 
 **Net margin shift:**
 - Δ margin %: +30 pts · Δ gross $: $800 → $69 per integration per month
@@ -60,4 +59,4 @@ Per live integration per month (one-time build fees spread over 12 months).
 - **Gross $ / NRR wins:** Services can only build as many integrations as we have engineers. At 12x more live integrations we pass services gross $, and the Copilot has no capacity limit. Every live integration also moves payments on BILL, which isn't counted here.
 - **Hedge:** If adoption stays under 12x, raise the price ($99 is far below the $18k the work used to cost). Model-agnostic through OpenRouter, so AI costs can move to a cheaper model.
 
-**60-second script:** "Today an integration means our engineers build and monitor it for the customer: about $18k to build plus $500 a month, at 40% margin, and we can only take on as many as we have engineers. With the Copilot, the customer builds it themselves for free and pays $99 a month once it's live, at 70% margin. We make less per integration, so we need 12 times more of them to pass services gross profit. Software doesn't run out of engineers, and every integration moves payments on BILL. If adoption comes in slower, we raise the price."
+**60-second script:** "Today a Payment integration means our engineers build and monitor it for the customer: about $20k to build plus $500 a month, at 40% margin, and we can only take on as many integrations as we have engineers. With the Payment Copilot, the customer builds it themselves for free and pays $99 a month once it's live, at 50% margin. We make less per integration, so we need 12 times more of them to pass services gross profit. Software doesn't run out of engineers, and every integration moves payments. If adoption comes in slower, we raise the price."
