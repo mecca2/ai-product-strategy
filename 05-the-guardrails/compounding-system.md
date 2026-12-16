@@ -77,23 +77,81 @@ Sandbox test results show which fixes developers need. Payments engineers review
 
 ## Governance Policy
 
+**Policy for:** Payment Automation Copilot v1 (pilot)
+
 **Scope:**
+- **Covers:** every AI feature in the Copilot: planning and writing integration code, payment test scenarios and fixes, Copilot chat, the Launch Plan, live monitoring alerts and incident root cause, and the Copilot's tools when called from Claude Code or Cursor.
+- **Excludes:** the payment rails themselves (covered by the payments compliance and risk policy), and the developer's own AI tools in their editor.
+
 **Autonomy boundaries:**
+
+| Decision | Level |
+|----------|-------|
+| Write the plan and code in the sandbox | 🟢 auto |
+| Apply a fix in the sandbox | 🟢 auto |
+| Sort live monitoring alerts and notify AP | 🟢 auto |
+| Grant production access | 🟡 human approval (developer requests it, every safety check must pass) |
+| Deploy a fix to a live integration | 🟡 human approval (on-call payments engineer) |
+| Send a payment or change vendor bank details | 🔴 never auto |
+| Override a failed safety check | 🔴 never auto |
+
 **Escalation triggers:**
+1. Confidence < 50% on a fix or incident root cause.
+2. Any safety check fails when production access is requested.
+3. A vendor's bank details changed in the last 7 days.
+4. Payment data (bill memo, vendor name) contains text that reads like an instruction.
+5. Anyone asks to skip or weaken a safety check.
+6. Live returns or webhook errors run above 2x the 7-day average.
+7. The developer asks for a human.
+
+
+
 **Audit cadence:**
+
+| Cadence | What we review | Owner |
+|---------|----------------|-------|
+| Continuous | Latency, error rates and live payment incidents | On-call payments engineer |
+| Weekly | Eval vs. golden set + seeded bugs, hallucination rate | Copilot PM |
+| Monthly | Drift trend, rejected fixes, new golden rows, model and routing choices | Eval lead |
+| Quarterly | Access logs, data handling and the escalation log | Head of risk and compliance |
+
 **Regulatory exposure (EU AI Act / other):**
+- **Regimes:** EU AI Act, GDPR and CCPA (vendor and payee details), NACHA rules for ACH payments, SOC 2.
+- **Risk tier:** limited. The Copilot doesn't make credit or eligibility decisions about people, but users talk to it in chat, so it must be clear they're working with AI.
+- **Controls in place:** sandbox data only in prompts, bank numbers masked · no training on customer data, zero-retention terms with model providers · the model never decides pass/fail, rule-based checks do · credentials stay in a secrets vault, never in prompts or code · every payment action logged for audit · DPIA on file.
 
 ## Agent Topology
-<!-- If using agents: what can each agent do? What can't it do? Who approves what? -->
+- **Builder agent:** can plan and write code in the sandbox. Can't touch production or real credentials. Approval: the developer.
+- **Test agent:** can run sandbox scenarios and propose fixes. Can't mark a test as passed (the rule-based checks do). Approval: the safety checklist.
+- **Launch Plan agent:** can draft the Launch Plan. Can't grant production access. Approval: the developer, after every check passes.
+- **Monitoring agent:** can sort live alerts, open incidents and propose fixes. Can't deploy code or send payments. Approval: on-call payments engineer.
 
 ## Shadow AI Audit
 
-| Tool | Owner | Risk Level | Decision |
-|------|-------|-----------|----------|
-| | | H / M / L | keep / govern / kill |
-| | | H / M / L | keep / govern / kill |
-| | | H / M / L | keep / govern / kill |
+**Goal:** Surface at least 5 AI workarounds users have built around the product, classify the signal (workflow / trust / capability / pricing gap), then decide: build, partner, or ignore.
 
-**Total tools found:**
-**Tools after triage:**
-**Estimated hidden spend:**
+| # | Workaround | Source | Signal | Frequency | $/mo | Decision |
+|---|------------|--------|--------|-----------|------|----------|
+| 1 | Paste the Copilot's payment code into ChatGPT or Claude to double-check it before going live | User interview | trust | H | $20 | build |
+| 2 | Skip the Copilot and have Claude Code or Cursor write the integration straight from the API docs | API pattern | workflow | H | $40 | partner |
+| 3 | Move approved bills from the ERP to payments with Zapier/Make, with a ChatGPT step to read each invoice | Zapier/Make | workflow | H | $100 | partner |
+| 4 | Paste failed payment and webhook logs into ChatGPT to figure out why a payment was returned | Support ticket | capability | M | $20 | build |
+| 5 | Paste a vendor's "new bank details" email into ChatGPT to ask if it looks like fraud | Support ticket | trust | M | $20 | build |
+| 6 | Use ChatGPT to write the controller or auditor summary that the integration is safe | Sales call | workflow | M | $20 | build (export from the Launch Plan) |
+| 7 | Run invoices through a separate AI OCR tool before they reach bill pay | Forum/Reddit | capability | M | $300 | ignore |
+| 8 | Have ChatGPT write a CSV export/import script instead of paying for a real integration | Sales call | pricing | M | $20 | build (free to build already covers it) |
+
+**Pattern assessment**
+- Workarounds found: 8
+- Build candidates: 5 · Partner candidates: 2 · Ignore: 1
+- Adjacent spend: ~$540/mo per customer
+- Dominant signal: trust + workflow. Users don't trust AI payment code on its own, so they check it somewhere else, and they want it to run where they already work.
+
+**Action plan**
+- **Build:** (1) and (5) first: show the sandbox test results and a plain-English explanation with every fix, and flag recent vendor bank changes. Then (4) incident root cause after launch, (6) a one-click audit summary from the Launch Plan, and (8) a simple CSV path in the free tier.
+- **Partner:** (2) ship our MCP tools in Claude Code and Cursor so their agent calls our sandbox and safety review before production access. (3) an official Zapier/Make app where the payment step only runs on integrations that passed the review.
+- **Ignore + monitor:** (7) invoice OCR is a different job and plenty of tools do it well. Re-evaluate if bad invoice data starts showing up as a top cause of failed payments.
+
+**Roadmap brief**
+Audit: 8 workarounds · 5 build · 2 partner · 1 ignore · adjacent spend ~$540/mo · dominant signal: trust.
+Users already use AI around us, but they double-check it in ChatGPT because they don't trust it with money. The fix is to show proof (test results, explanations, bank change flags) inside the product, and to meet developers in Claude Code, Cursor and Zapier with the safety review as the required step.
