@@ -1,7 +1,7 @@
 /** Any software the customer uses. A few are pre-profiled; anything else is discovered. */
 export type Platform = string;
 
-/** How the Copilot plugs BILL into the software. */
+/** How the Copilot plugs Payment Automation Copilot into the software. */
 export type Route = "native" | "api" | "repo";
 export type Workflow = "Pay bills (AP)" | "Get paid (AR)" | "Sync vendors";
 export type CodeKind = "suitescript" | "hosted";
@@ -115,7 +115,7 @@ export interface Preference {
 export interface Correction {
   fix: FixId;
   label: string;
-  /** Share of connected integrations on BILL that needed the same fix (anonymized network signal). */
+  /** Share of connected integrations on the platform that needed the same fix (anonymized network signal). */
   networkRate: number;
   build: number;
 }

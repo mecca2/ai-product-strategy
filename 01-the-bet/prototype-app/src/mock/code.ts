@@ -7,11 +7,11 @@ import ssClient from "./code/ss_client.txt?raw";
 
 const FILES: Record<CodeKind, { name: string; src: string }[]> = {
   suitescript: [
-    { name: "bill_friday_payment_run.js", src: ssRun },
-    { name: "bill_status_listener.js", src: ssListener },
-    { name: "bill_client.js", src: ssClient },
+    { name: "friday_payment_run.js", src: ssRun },
+    { name: "payment_status_listener.js", src: ssListener },
+    { name: "payments_client.js", src: ssClient },
   ],
-  hosted: [{ name: "bill_hosted_automation.js", src: hosted }],
+  hosted: [{ name: "hosted_automation.js", src: hosted }],
 };
 
 interface Frame { fix?: FixId; tags: CheckId[] }

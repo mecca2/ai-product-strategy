@@ -114,7 +114,7 @@ export function Simulate(p: Props) {
                       <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">Fix</p>
                       <p className="mt-1 text-[14px] text-ink">{s.fixLabel}</p>
                       <p className="mt-1.5 text-[12px] text-ink-4">
-                        {pct(FIX_MEMORY[s.fixId!].networkRate)} of integrations on BILL needed this fix. {fixed ? "Saved to memory, so your next build includes it from the start." : "Fixing it here also teaches the Copilot for next time."}
+                        {pct(FIX_MEMORY[s.fixId!].networkRate)} of integrations on the platform needed this fix. {fixed ? "Saved to memory, so your next build includes it from the start." : "Fixing it here also teaches the Copilot for next time."}
                       </p>
                     </div>
                     {fixed ? (

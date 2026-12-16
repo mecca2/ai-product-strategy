@@ -24,9 +24,9 @@ Blended				100%	$0.084
 
 ## Pricing Model
 
-**Strategy:** Penetrate. Get as many integrations live on BILL as possible
+**Strategy:** Penetrate. Get as many integrations live on the platform as possible
 **Unit:** A live integration per month
-**Current pricing:** API access is free; BILL earns on payments moved
+**Current pricing:** API access is free; Payment Automation Copilot earns on payments moved
 **Proposed AI pricing:** Free to build, $99 per live integration per month (includes monitoring)
 **Model:** outcome-based
 
@@ -56,7 +56,7 @@ Per live integration per month (one-time build fees spread over 12 months).
 **Net margin shift:**
 - Δ margin %: +10 pts · Δ gross $: $800 → $49 per integration per month
 - **Why margin % moves:** Engineers' hours are replaced by AI that costs cents per request.
-- **Gross $ / NRR wins:** Services can only build as many integrations as we have engineers. At 16x more live integrations we pass services gross $, and the Copilot has no capacity limit. Every live integration also moves payments on BILL, which isn't counted here.
+- **Gross $ / NRR wins:** Services can only build as many integrations as we have engineers. At 16x more live integrations we pass services gross $, and the Copilot has no capacity limit. Every live integration also moves payments on the platform, which isn't counted here.
 - **Hedge:** If adoption stays under 16x, raise the price ($99 is far below the $18k the work used to cost). Model-agnostic through OpenRouter, so AI costs can move to a cheaper model.
 
 **60-second script:** "Today a Payment integration means our engineers build and monitor it for the customer: about $18k to build plus $500 a month, at 40% margin, and we can only take on as many integrations as we have engineers. With the Payment Copilot, the customer builds it themselves for free and pays $99 a month once it's live, at 50% margin. We make less per integration, so we need 16 times more of them to pass services gross profit. Software doesn't run out of engineers, and every integration moves payments. If adoption comes in slower, we raise the price."

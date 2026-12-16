@@ -83,7 +83,7 @@ export function Build(p: Props) {
         ))}
       </Card>
       <p className="mt-2 px-1 text-[12px] text-ink-4">
-        {d.route === "native" ? `Installed with: ${d.installMethod}.` : d.route === "repo" ? "Delivered as a pull request to your repository." : `Hosted by BILL and connected to ${d.platform}.`} You can remove everything in one click. BILL endpoint names in the code are illustrative.
+        {d.route === "native" ? `Installed with: ${d.installMethod}.` : d.route === "repo" ? "Delivered as a pull request to your repository." : `Hosted by Payment Automation Copilot and connected to ${d.platform}.`} You can remove everything in one click. Payment Automation Copilot endpoint names in the code are illustrative.
       </p>
 
       <div className="mt-6">

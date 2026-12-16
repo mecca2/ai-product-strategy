@@ -28,7 +28,7 @@ export function GoLive({ setup, detection, ready, openIssues, score, firstScore,
   return (
     <div className="animate-fade-in">
       <StepHeader eyebrow="Step 7 · Go live" title={detection.route === "repo" ? "Send it to your engineers" : `Go live with ${setup.platform}`}>
-        {detection.route === "repo" ? "When every test passes and the safety review scores 100, the Copilot opens a pull request your engineers can merge, with fast-track access to BILL's payment rails already approved." : `When every test passes and the safety review scores 100, the Copilot switches everything on in production for ${setup.platform}, with fast-track access to BILL's payment rails.`}
+        {detection.route === "repo" ? "When every test passes and the safety review scores 100, the Copilot opens a pull request your engineers can merge, with fast-track access to our payment rails already approved." : `When every test passes and the safety review scores 100, the Copilot switches everything on in production for ${setup.platform}, with fast-track access to our payment rails.`}
       </StepHeader>
 
       <Card className="p-7">
@@ -79,7 +79,7 @@ export function GoLive({ setup, detection, ready, openIssues, score, firstScore,
           </div>
         )}
         <p id="gate-note" className="mt-6 border-t border-hairline pt-4 text-[12.5px] text-ink-4">
-          Production installs are tied to the safety review, so everything that moves money through BILL has been tested against the same failures, whoever built it.
+          Production installs are tied to the safety review, so everything that moves money through the Copilot has been tested against the same failures, whoever built it.
         </p>
       </Card>
 
@@ -91,7 +91,7 @@ export function GoLive({ setup, detection, ready, openIssues, score, firstScore,
               The Copilot learned {memory.prefs.filter((p) => p.on).length} preferences and {memory.corrections.length} fixes{memory.builds > 1 ? " across your builds" : " from this build"}.
             </p>
             <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-ink-3">
-              Your next integration starts with your payment profile filled in and every fix built in, so it passes testing the first time. The fixes also sharpen BILL's tests for every other company, without sharing your data.
+              Your next integration starts with your payment profile filled in and every fix built in, so it passes testing the first time. The fixes also sharpen our tests for every other company, without sharing your data.
             </p>
             <div className="mt-5 flex items-center gap-3">
               <Button onClick={() => onNextBuild(nextPlatform)} className="px-5 py-2.5 text-[14px]">Build the next integration in {nextPlatform}</Button>

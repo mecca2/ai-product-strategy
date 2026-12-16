@@ -2,7 +2,7 @@
  * Mock learning layer for the two flywheel loops.
  * Preference loop: each build fills in the company's payment profile, and later builds start from it.
  * Correction loop: each fix the user applies is stored, pre-applied next time and shared,
- * anonymized, with BILL's scenario library.
+ * anonymized, with our scenario library.
  * Deterministic, like the rest of the mock Copilot.
  */
 import type { Correction, Detection, FixId, Memory, Preference, Setup } from "../types";

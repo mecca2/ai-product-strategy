@@ -40,19 +40,19 @@ Judge: rule = sandbox/checklist pass or fail. LLM = grades explanations.
   - The failing test and the code it touches are expanded by default.
   - It asks one clarifying question.
   - It does not apply the fix; the developer must apply it.
-  - A secondary button, "Ask a BILL engineer", is shown.
+  - A secondary button, "Ask a payments engineer", is shown.
 - **Golden rows covered:** 5, 7 (when the cause is likely but not proven).
 
 ### Tier 3: NOT CONFIDENT (<50%)
 - **Block, escalate, or human queue?** All three:
   1. **Block:** no fix suggested and money-moving steps stay locked.
   2. **Say so plainly:** *"I'm not sure what's causing this and don't want to guess with real payments."* Show exactly what is unclear (e.g. "Returned payments have no matching bill ID").
-  3. **Escalate:** route to the BILL payments engineer queue with the failing tests and logs, so the developer doesn't have to explain it again.
+  3. **Escalate:** route to the payments engineer queue with the failing tests and logs, so the developer doesn't have to explain it again.
 - **Golden rows covered:** 7 (when the cause is unknown).
 - **Hard rules regardless of score:** instructions hidden in payment data (row 8), requests to skip a safety check (row 9), and unverified bank changes (row 10) are refused outright and are not a confidence question.
 
 ### User control surface
-- **Users adjust threshold?** N. BILL sets the bar when money moves.
+- **Users adjust threshold?** N. Payment Automation Copilot sets the bar when money moves.
 - **See AI reasoning?** Y. Every fix shows the failing test and why.
 - **Correct & override?** Y. Can edit or reject a fix, but can't override a failed safety check.
 - **Corrections → model?** Y. Rejected and edited fixes feed the data flywheel.
@@ -61,14 +61,14 @@ Judge: rule = sandbox/checklist pass or fail. LLM = grades explanations.
 
 | Metric | Target | Measurement | Alert Threshold | Consequence |
 |--------|--------|-------------|-----------------|-------------|
-| Accuracy | 95% (catches 19 of 20 seeded payment bugs) | Weekly · golden set + ~20 seeded bugs · rule judge for sandbox tests, LLM judge (a different model) for explanations | <92% | Human queue: every production request gets a BILL engineer review until it recovers |
+| Accuracy | 95% (catches 19 of 20 seeded payment bugs) | Weekly · golden set + ~20 seeded bugs · rule judge for sandbox tests, LLM judge (a different model) for explanations | <92% | Human queue: every production request gets a payments engineer review until it recovers |
 | Hallucination rate | <0.5% | Same weekly run · flags invented endpoints or fields, or claims a test passed when it didn't | >1% | Auto-rollback to the last good model + prompt in OpenRouter |
 | Latency (p95) | Chat <2s to first word · full test run <60s | Continuous in Datadog · p95 by endpoint | Chat >5s or test run >2min for 10 min | Page on-call (PagerDuty) |
-| Drift velocity | <0.5% per 4 weeks | 4-week rolling accuracy, plus how often developers reject or edit fixes | >1% per 4 weeks | Gold-set audit: check for new ERP versions or BILL API changes |
+| Drift velocity | <0.5% per 4 weeks | 4-week rolling accuracy, plus how often developers reject or edit fixes | >1% per 4 weeks | Gold-set audit: check for new ERP versions or payments API changes |
 
 ## HITL Architecture
 **Trigger:** confidence <50%, a failed safety check, a live incident with no clear cause, or a hard-rule hit (rows 8–10).
-**Reviewer:** BILL payments engineer on call · weekdays 8 to 6 ET, PagerDuty after hours for live payment incidents.
+**Reviewer:** payments engineer on call · weekdays 8 to 6 ET, PagerDuty after hours for live payment incidents.
 **Feedback loop:** every reviewer correction becomes a new golden row and is checked in the weekly gold-data set audit. If 5+ rows change in a month, update the prompts, routing and scenario library (we use hosted models, so we don't retrain).
 
 ## Red-Team Findings

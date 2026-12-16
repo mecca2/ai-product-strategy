@@ -2,19 +2,19 @@
 
 A front-end-only demo, first built from the spec in [`../prototype.md`](../prototype.md) and since extended for non-technical users.
 
-Someone who doesn't write code (the demo persona is Maya, an AP manager) names **any software** where they want BILL payments to happen. The Copilot works out how to plug BILL's payment rails into it, and picks the language itself, using one of three routes:
+Someone who doesn't write code (the demo persona is Maya, an AP manager) names **any software** where they want payments to happen. The Copilot works out how to plug our payment rails into it, and picks the language itself, using one of three routes:
 
 | Route | When | What the Copilot does | Examples in the demo |
 |---|---|---|---|
 | **Built inside it** | The software runs its own code | Writes in that software's language and installs it there | NetSuite (SuiteScript 2.1), Salesforce (Apex + Flow), Business Central (AL) |
-| **Connected through its API** | No in-product code, but an API and webhooks | BILL hosts the automation (Node.js) and connects through the software's API | QuickBooks Online, Sage Intacct, and **any other name you type** (e.g. Procore, ServiceTitan) |
+| **Connected through its API** | No in-product code, but an API and webhooks | Payment Automation Copilot hosts the automation (Node.js) and connects through the software's API | QuickBooks Online, Sage Intacct, and **any other name you type** (e.g. Procore, ServiceTitan) |
 | **Added to your own app** | Software the company built itself | Reads the repo, matches its language, and opens a pull request with the module, migration and tests | "Our own app" (or any name with "our", "internal", "in-house" or "custom") |
 
 It then plans the workflow from plain English and builds the components. It sets them up in a test environment, tests them against payment failure scenarios and fixes what breaks. Once the safety review scores 100, it goes live: installing in production, switching on the hosted automation, or sending the pull request to engineers.
 
 Flow: **Connect → Describe → Plan → Build → Test → Review → Go live.**
 
-**Everything is mocked and deterministic.** There are no BILL API calls, no AI model calls, no secrets, no login, and no network requests after the page loads. Companies, vendors and amounts are fictional, and endpoint names are illustrative.
+**Everything is mocked and deterministic.** There are no payments API calls, no AI model calls, no secrets, no login, and no network requests after the page loads. Companies, vendors and amounts are fictional, and endpoint names are illustrative.
 
 ## Run it
 
@@ -45,8 +45,8 @@ Connect NetSuite (the Copilot detects SuiteScript 2.1); for contrast, show Proco
 |---|---|
 | `src/mock/copilot.ts` | The mock Copilot behind a small interface: `detect()`, `plan()`, `generateCode()`, `runScenarios()`, `applyFix()`, `review()`, `install()`, `answer()`. Swap in a real model and real platform connectors here. |
 | `src/mock/data.ts` | Platform detections (language, install method, components), plan steps, scenarios, checklist, sandbox bills and health data. |
-| `src/mock/code/ss_*.txt` | SuiteScript 2.1 templates installed in NetSuite: scheduled payment run, status listener (Suitelet) and shared BILL client. |
-| `src/mock/code/hosted_automation.txt` | Node.js automation that BILL hosts for platforms with no in-product code. `@@begin fix=… tags=…` / `@@end` markers in every template say which lines each fix adds and which checklist item they belong to. |
+| `src/mock/code/ss_*.txt` | SuiteScript 2.1 templates installed in NetSuite: scheduled payment run, status listener (Suitelet) and shared Payment Automation Copilot client. |
+| `src/mock/code/hosted_automation.txt` | Node.js automation that Payment Automation Copilot hosts for platforms with no in-product code. `@@begin fix=… tags=…` / `@@end` markers in every template say which lines each fix adds and which checklist item they belong to. |
 | `src/mock/code.ts` | Assembles each file for the applied fixes and builds the multi-file diffs shown in Test. |
 | `src/components/` | Layout (header, stepper, summary strip, chat) and one component per step. |
 
@@ -54,13 +54,13 @@ Connect NetSuite (the Copilot detects SuiteScript 2.1); for contrast, show Proco
 
 ### No-code extension
 
-- **The Copilot picks the language, not the user.** It comes from the connected platform. The Language and BILL API experience fields are gone.
+- **The Copilot picks the language, not the user.** It comes from the connected platform. The Language and payments API experience fields are gone.
 - **Any software, not a fixed list.** The Connect step is a free-text field with quick picks. Five systems have pre-built profiles (`discover()` in `src/mock/data.ts`). Names that suggest in-house software get the pull request route. Every other name gets the API route, with a sample "discovered from public developer docs" profile. The real product would read the vendor's docs, marketplace or OpenAPI spec to decide.
 - **Pre-built profiles:** NetSuite has full SuiteScript content. Salesforce and Business Central have their own detection, components and install steps, but the code preview reuses the NetSuite version, with a note saying the real product writes Apex + Flow or AL. Detection details are illustrative, not verified against each vendor's current capabilities.
 - **Software with no API at all** (a fourth route, such as payment links or file import) is out of scope for the demo.
 - **Code is behind a "For your IT team" toggle.** The Build step leads with the parts to be installed, in plain English. Fix diffs on the Test step are behind "Show the code change (for IT)".
 - **Installs happen in two stages.** "Install in sandbox and test" runs the scenarios in a test environment. Production install unlocks only when all 8 pass and the score is 100, which keeps the original policy bet (production access tied to the safety review).
-- **The admin step stays.** A platform admin approves the connection once. For platforms that run code inside them, that admin also adds the BILL credentials to the platform's secrets vault. Nothing in the demo collects credentials.
+- **The admin step stays.** A platform admin approves the connection once. For platforms that run code inside them, that admin also adds the Payment Automation Copilot credentials to the platform's secrets vault. Nothing in the demo collects credentials.
 - **Time estimate:** "3–4 weeks → Same day", labeled illustrative.
 - **Workflow type** is shown as detected from the goal. The example chips set it.
 - **Changing the software name** after connecting resets everything that came after Connect.

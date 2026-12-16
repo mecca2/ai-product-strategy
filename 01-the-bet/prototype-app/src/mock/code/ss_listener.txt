@@ -3,8 +3,8 @@
  * @NScriptType Suitelet
  * @NModuleScope SameAccount
  *
- * BILL payment status listener: receives BILL webhooks and keeps vendor bills in sync.
- * Deployed "available without login" so BILL can reach it; every request is signature-checked.
+ * Payment Automation Copilot payment status listener: receives Payment Automation Copilot webhooks and keeps vendor bills in sync.
+ * Deployed "available without login" so Payment Automation Copilot can reach it; every request is signature-checked.
  */
 define(["N/record", "./bill_client"], (record, bill) => {
   const onRequest = ({ request, response }) => {
@@ -25,7 +25,7 @@ define(["N/record", "./bill_client"], (record, bill) => {
     // Step 6: mark the bill paid in {{SYSTEM}} only when the payment clears
     if (event.type === "payment.cleared") {
       const vp = record.transform({ fromType: record.Type.VENDOR_BILL, fromId: billId, toType: record.Type.VENDOR_PAYMENT });
-      vp.setValue({ fieldId: "memo", value: `BILL payment ${payment.id}` });
+      vp.setValue({ fieldId: "memo", value: `Payment Automation Copilot payment ${payment.id}` });
       vp.save();
       record.submitFields({ type: "vendorbill", id: billId, values: { custbody_bill_status: "Paid" } });
     }
