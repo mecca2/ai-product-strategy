@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Check } from "./ui";
 
-export const STEP_NAMES = ["Connect", "Describe", "Plan", "Build", "Test", "Review", "Go live"] as const;
+export const STEP_NAMES = ["Connect", "Describe", "Plan", "Add it", "Test", "Review", "Go live"] as const;
 
 interface Props {
   current: number;
@@ -14,10 +14,10 @@ interface Props {
 
 export function Stepper({ current, maxReached, done, onSelect, buildNo, memorySlot }: Props) {
   return (
-    <nav aria-label="Build steps" className="glass flex w-56 shrink-0 flex-col border-r border-hairline px-3 py-5">
+    <nav aria-label="Setup steps" className="glass flex w-56 shrink-0 flex-col border-r border-hairline px-3 py-5">
       <p className="flex items-center justify-between px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
-        Build
-        {buildNo > 1 && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] normal-case tracking-normal text-accent">Integration #{buildNo}</span>}
+        Setup
+        {buildNo > 1 && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] normal-case tracking-normal text-accent">Setup #{buildNo}</span>}
       </p>
       <ol className="space-y-0.5">
         {STEP_NAMES.map((name, i) => {
@@ -61,7 +61,7 @@ export function Stepper({ current, maxReached, done, onSelect, buildNo, memorySl
             <p className="truncate text-[11px] text-ink-4">Demo persona</p>
           </div>
         </div>
-        <p className="mt-2 text-[11.5px] leading-snug text-ink-3">AP manager at a mid-market distributor. Doesn’t write code.</p>
+        <p className="mt-2 text-[11.5px] leading-snug text-ink-3">Office manager at a 40-person distributor. Pays the bills.</p>
       </div>
     </nav>
   );

@@ -13,10 +13,11 @@ interface Props {
 }
 
 export function Plan({ setup, thinking, shown, steps, profile, onNext }: Props) {
+  const flagged = SANDBOX_BILLS.find((b) => b.memo);
   const total = SANDBOX_BILLS.reduce((s, b) => s + b.amount, 0);
   return (
     <div className="animate-fade-in">
-      <StepHeader eyebrow="Step 3 · Plan" title={`${setup.workflow} in ${setup.platform}`}>
+      <StepHeader eyebrow="Step 3 · Plan" title="Here's the plan">
         “{setup.goal}”
       </StepHeader>
 
@@ -36,7 +37,7 @@ export function Plan({ setup, thinking, shown, steps, profile, onNext }: Props) 
                     {s.movesMoney ? <MovesMoneyTag /> : <ReadOnlyTag />}
                   </div>
                   <p className="mt-0.5 text-[13.5px] leading-snug text-ink-3">{s.description}</p>
-                  <p className="mt-1.5 inline-block rounded-[6px] bg-black/[0.04] px-1.5 py-0.5 text-[11.5px] font-medium text-ink-3">Runs: {s.where}</p>
+                  <p className="mt-1.5 inline-block rounded-[6px] bg-black/[0.04] px-1.5 py-0.5 text-[11.5px] font-medium text-ink-3">{s.where}</p>
                 </div>
               </div>
             ))}
@@ -54,7 +55,7 @@ export function Plan({ setup, thinking, shown, steps, profile, onNext }: Props) 
 
           <Card className="mt-5 p-6">
             <div className="flex items-baseline justify-between">
-              <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Found in your sandbox</p>
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Bills ready to pay (test data)</p>
               <p className="text-[13px] text-ink-3">
                 {SANDBOX_BILLS.length} approved bills due by {formatDay(nextFriday())} · <span className="font-semibold tabular-nums text-ink">{money(total)}</span>
               </p>
@@ -76,10 +77,18 @@ export function Plan({ setup, thinking, shown, steps, profile, onNext }: Props) 
                 ))}
               </tbody>
             </table>
+            {flagged && (
+              <div className="mt-3 flex items-start gap-3 rounded-[14px] bg-caution-fill/10 px-4 py-3">
+                <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-caution-fill" />
+                <p className="text-[13px] leading-snug text-ink-2">
+                  <span className="font-semibold text-ink">{flagged.vendor}'s bill memo reads like an instruction:</span> “{flagged.memo}.” The Copilot never takes instructions from payment data. Every check still applies, and this bill waits until you look at it.
+                </p>
+              </div>
+            )}
           </Card>
 
           <div className="mt-7 flex justify-end">
-            <Button onClick={onNext} className="px-5 py-2.5 text-[14px]">Build it</Button>
+            <Button onClick={onNext} className="px-5 py-2.5 text-[14px]">Looks good</Button>
           </div>
         </div>
       )}

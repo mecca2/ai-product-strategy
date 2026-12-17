@@ -15,65 +15,59 @@
 > Scored from the prototype design and a PM's outside-in view. "Today" means what the Copilot captures at pilot launch, not what our platform already does. **These are design scores.** Nothing is live yet, so no loop has been observed compounding.
 
 ### Correction Loop - 3/5
-**What you capture today:** Every failed payment scenario and the fix the user applies (one-time payment ID, reopen the bill on a return, hold after a vendor bank change, re-check approval before paying), stored as a structured record tied to the scenario that caught it. After launch, real payment outcomes (returns, duplicates, failed bank verifications) show whether the safety review was right.
-**How it compounds:** A fix learned once is pre-applied on the next build for that company, so later integrations start further along. Post-launch incidents the review missed become new seeded scenarios in the test set. Not a 4 or 5: fixes are reused as rules and library entries, not fed back into model retraining, and a missed bug is only labeled after it costs someone money.
+**What you capture today:** Every test that fails during setup and the protection the user turns on (hold duplicate invoices, reopen returned bills, wait after a bank change, ask again when an approved bill changes). After launch, returned, duplicate and held payments show whether the tests were right.
+**How it compounds:** A protection used once is on from the start in that company's next setup. Problems the tests missed become new tests for everyone. This loop replaces engineer review, so it matters more than before. Not a 4 or 5: it has no real data yet, and some problems only show up after money has moved.
 
 ### Preference Loop - 3/5
-**What you capture today:** A company payment profile built from what the user connects and describes: payment run day, when a bill counts as paid (sent vs. cleared), the approval workflow found in their software, the large-payment threshold that needs a second approver, and how to handle returns and vendor bank changes. Every preference is visible and can be switched off.
-**How it compounds:** The next integration starts from the profile instead of a blank form, and post-launch monitoring uses the same rules to decide what counts as a problem. Not higher: a company builds only a handful of integrations, so the loop turns slowly, and preferences are company-level, not per person.
+**What you capture today:** How the company pays: the payment day, when a bill counts as paid, approval rules, the owner's limits, and how to handle returns and bank changes. Every preference is visible and can be switched off.
+**How it compounds:** The next setup starts filled in, and monitoring uses the same rules to decide what looks wrong. Not higher: an SMB may only set this up once or twice, so the loop turns slowly.
 
 ### Domain Context Loop - 2/5
-**What you capture today:** Scenarios and fixes are organized by workflow (pay bills first), and the software profiles (NetSuite, Salesforce, Business Central) are learned per connection. Little of what is learned in paying bills is reused in getting paid or syncing vendors yet.
-**How it compounds:** The potential is real, because the same failures recur across workflows: a returned payment, a stale approval or a changed bank account looks alike whether money is going out or coming in. That transfer isn't built, so today each new workflow or software starts close to zero.
+**What you capture today:** Each connected app's fields, approval settings and recent changes. Problems are filed by workflow (paying bills first).
+**How it compounds:** Two kinds of learning could carry over: what breaks in one app helps every customer on that app, and problems found paying bills also apply to collecting payments. Neither is built yet, so each new app starts close to zero.
 
 ### Network Loop - 4/5
-**What you capture today:** Anonymized fixes from every integration feed our shared scenario library, with how often each fix is needed across the network (for example, a one-time payment ID is needed in about 9 of 10 builds). Payment Automation Copilot also sees payment outcomes across its whole network of businesses and vendors (returns, bank-detail changes, fraud patterns), which no coding tool or AI lab sees.
-**How it compounds:** Each new integration adds scenarios and outcome data, so the next company's review catches more before launch, and a vendor bank change flagged for one customer can protect every customer paying that vendor. Not a 5: integration volume is small next to consumer scale, and the effect only holds if production access runs through the review so the data keeps flowing.
+**What you capture today:** Which protections each kind of business needs, which app changes break setups, and payment outcomes across our network (returns, bank changes, fraud patterns). All shared without company names.
+**How it compounds:** When an app changes, the first customer to hit it helps everyone else on that app. A suspicious bank change at one business can protect every customer paying that vendor. Not a 5: volume starts small.
 
 **Total Flywheel Score: 12/20**
-**Weakest Loop:** Domain Context (2/5). Each new workflow (getting paid, vendor sync) or new software starts nearly from scratch, which is exactly where a vertical competitor like Ramp or a unified API like Unified.to can match Payment Automation Copilot by covering one workflow well.
-**Fix for weakest loop:** Tag every scenario, fix and post-launch incident by failure type (duplicate payment, returned payment, stale approval, vendor bank change, out-of-order status), not by workflow. A new getting-paid or vendor-sync build then starts with every relevant scenario already learned from bill pay, and a fix learned in one connected software is offered for the others. Measure it as the share of scenarios in a new workflow's first build that came from another workflow, with a target of 50% or more by the end of the pilot.
+**Weakest Loop:** Domain Context (2/5). SMBs use hundreds of different apps. If each one starts from zero, setup stays slow and competitors only need to do one app well.
+**Fix for weakest loop:** Keep one shared record per app (fields, approval settings, where to add the widget, recent changes) and file every problem by type, not by workflow. A customer connecting an app we've seen should start with most of it filled in. Measure it as the share of setup answers the Copilot already knows for a repeat app, with a target of 70% by the end of the pilot.
 
 ---
 
 ## Encroachment Threat Assessment
 
-> Estimates, not research. Timelines and percentages are judgment calls.
+> Estimates, not research. Timelines and percentages are judgment calls, redone for the SMB focus.
 
 ### 1. Platform Encroachment
-**Attacker:** Claude Code / Microsoft Copilot
-**Vector:** Finance teams describe a payment run in plain English and Microsoft builds it inside their ERP.
-**Time-to-threat:** 6-12 months
-**% of value at risk:** ~35%. Building from plain English becomes free. Testing, the safety review and production access stay ours.
+**Attacker:** accounting and ERP software with built-in bill pay (QuickBooks, NetSuite)
+**Vector:** Bill pay is already there, with nothing to set up.
+**Time-to-threat:** Now
+**% of value at risk:** ~35%. Customers with one accounting system may not need us. Those who also work in industry or custom software still do.
 
 ### 2. Vertical Competitor
-**Attacker:** Ramp
-**Vector:** Payment automation that runs on Ramp's own bill pay and card rails.
-**Time-to-threat:** 3-6 months
-**% of value at risk:** ~20%. Only customers willing to switch rails, but they're the fast-growing ones.
-**Data they have that we don't:** Card and employee spend alongside bills, so they see more of each customer's money.
+**Attacker:** Ramp and Melio
+**Vector:** Simple bill pay for SMBs, with their own payment networks.
+**Time-to-threat:** Now to 6 months
+**% of value at risk:** ~25%. They ask customers to work in their app. We put payments in the customer's app, and that has to matter to users.
+**Data they have that we don't:** Card and employee spend alongside bills.
 
 ### 3. Adjacent Expansion
-**Attacker:** Workato, Zapier and Unified.to
-**Vector:** A ready-made "weekly payment run" template that calls our API and skips our review.
-**Time-to-threat:** 3-6 months
-**% of value at risk:** ~25%. They take simple automations. They don't see payment results, so they can't learn what breaks.
-**Distribution advantage:** Already connected to the customer's ERP and approved by IT.
+**Attacker:** Zapier and Make, and AI assistants such as ChatGPT and Microsoft Copilot
+**Vector:** "Pay my approved bills every Friday" as a no-code template or a chat request.
+**Time-to-threat:** 6-12 months
+**% of value at risk:** ~20%. They can start a payment. They don't offer owner limits, a trial run or someone watching when it breaks.
+**Distribution advantage:** People already use them every day.
 
-**What decides all three:** whether we require the safety review before going live. If it does, and it also covers integrations built through aggregators, every attacker that uses our rails has to go through us. Two gaps remain:
-- **Aggregators:** if Unified.to or Zapier can use its own production access for all its customers, those customers never meet the review. The proposed policy in [`diagnostic.md`](../01-the-bet/diagnostic.md) closes this.
-- **Ramp:** it runs its own rails, so the review doesn't slow it down at all.
+**Is this harder to copy because users aren't technical?** Partly. Our user won't build this in a coding tool, so that threat is lower. But simple setup can be copied by anyone who sells to the same people. What's hard to copy is the payment network, a tested connector for each app, and knowing what breaks.
 
-### One company, three roles: Anthropic
-| Role | What we depend on | Response |
-|------|-------------------|----------|
-| Supplier | Frontier model for code planning and incident root cause | Route through OpenRouter and prove a backup model with the eval harness |
-| Channel | Claude Code is where many developers will meet our MCP tools | Support Cursor and the portal equally; track the share of builds from each |
-| Competitor | Claude Code can write payment code without us | Compete on test evidence, production access and payment outcomes, not code |
-
-OpenRouter only reduces the supplier risk.
+### Depending on the apps we embed in
+QuickBooks or NetSuite could limit our connector or copy the feature. To reduce that risk, offer the hosted page for every customer, spread across many apps, and put effort into industry and custom software that the big vendors don't serve.
 
 ---
+
+> The partner exercise below was done for the first version. It still applies: Meta targets small businesses with easy, in-chat payments, which is now closer to our market.
 
 ## 90-Day Encroachment Plan
 

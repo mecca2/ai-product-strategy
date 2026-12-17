@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Learning, Memory } from "../types";
-import { NETWORK_INTEGRATIONS, pct } from "../mock/memory";
+import { FIX_MEMORY, NETWORK_INTEGRATIONS, SUGGEST_ONLY, pct } from "../mock/memory";
 import { Button, Check, Sparkle } from "./ui";
 
 function Brain({ className = "h-4 w-4" }: { className?: string }) {
@@ -27,7 +27,7 @@ export function MemoryCard({ memory, onOpen }: { memory: Memory; onOpen: () => v
         <p className="text-[13px] font-semibold text-ink">Copilot memory</p>
       </div>
       {empty ? (
-        <p className="mt-2 text-[11.5px] leading-snug text-ink-3">Learns your payment rules and fixes as you build.</p>
+        <p className="mt-2 text-[11.5px] leading-snug text-ink-3">Learns how you pay as you go.</p>
       ) : (
         <div className="mt-2 grid grid-cols-2 gap-2">
           <div>
@@ -36,7 +36,7 @@ export function MemoryCard({ memory, onOpen }: { memory: Memory; onOpen: () => v
           </div>
           <div>
             <p className="text-[18px] font-semibold leading-none tabular-nums text-ink">{fixes}</p>
-            <p className="mt-0.5 text-[10.5px] text-ink-4">learned fixes</p>
+            <p className="mt-0.5 text-[10.5px] text-ink-4">protections</p>
           </div>
         </div>
       )}
@@ -55,7 +55,7 @@ export function LearnToast({ items }: { items: Learning[] }) {
             <Sparkle className="h-3.5 w-3.5" />
           </span>
           <p className="truncate text-[13px] text-ink">
-            <span className="font-semibold">{l.kind === "correction" ? "Learned a fix" : "Learned a preference"}:</span> {l.text}
+            <span className="font-semibold">{l.kind === "correction" ? "Will remember" : "Learned"}:</span> {l.text}
           </p>
         </div>
       ))}
@@ -87,7 +87,7 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
             <p className="text-gradient text-[13px] font-semibold">Copilot memory · {company}</p>
             <h3 id="memory-title" className="mt-1 text-[26px] font-semibold tracking-[-0.025em] text-ink">What the Copilot learned</h3>
             <p className="mt-1 text-[13.5px] leading-snug text-ink-3">
-              {memory.builds === 0 ? "Nothing yet. It starts learning on your first build." : `From ${memory.builds} build${memory.builds === 1 ? "" : "s"}. Every new integration starts from here.`}
+              {memory.builds === 0 ? "Nothing yet. It starts learning on your first setup." : `From ${memory.builds} setup${memory.builds === 1 ? "" : "s"}. Every new one starts from here.`}
             </p>
           </div>
           <Button ref={closeRef} variant="secondary" onClick={onClose}>Done</Button>
@@ -97,9 +97,9 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
           <section>
             <div className="flex items-baseline justify-between">
               <h4 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Your payment profile</h4>
-              <span className="text-[12px] text-ink-4">Preference loop</span>
+              <span className="text-[12px] text-ink-4"></span>
             </div>
-            <p className="mt-1 text-[13px] leading-snug text-ink-3">How your company runs payments, picked up from what you connect, describe and fix. Turn anything off and the next build won't use it.</p>
+            <p className="mt-1 text-[13px] leading-snug text-ink-3">How your company runs payments, picked up from what you connect, describe and turn on. Switch anything off and the next setup won't use it.</p>
             {memory.prefs.length === 0 ? (
               <p className="mt-3 rounded-[14px] bg-black/[0.035] px-4 py-3 text-[13px] text-ink-4">Your schedule, approval rules and how you handle returns will appear here.</p>
             ) : (
@@ -109,7 +109,7 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
                     <div className="min-w-0 flex-1">
                       <p className="text-[12px] text-ink-4">{p.label}</p>
                       <p className="text-[14px] font-medium text-ink">{p.value}</p>
-                      <p className="mt-0.5 text-[11px] text-ink-4">Learned in build {p.build} · {p.source}</p>
+                      <p className="mt-0.5 text-[11px] text-ink-4">Setup {p.build} · {p.source}</p>
                     </div>
                     <button
                       type="button"
@@ -129,12 +129,12 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
 
           <section>
             <div className="flex items-baseline justify-between">
-              <h4 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Learned fixes</h4>
-              <span className="text-[12px] text-ink-4">Correction loop</span>
+              <h4 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Protections</h4>
+              <span className="text-[12px] text-ink-4"></span>
             </div>
-            <p className="mt-1 text-[13px] leading-snug text-ink-3">Every fix you approve is built in from the start next time, so the same problem is never tested twice.</p>
+            <p className="mt-1 text-[13px] leading-snug text-ink-3">Turned on from the start next time. Every test still runs on every setup.</p>
             {memory.corrections.length === 0 ? (
-              <p className="mt-3 rounded-[14px] bg-black/[0.035] px-4 py-3 text-[13px] text-ink-4">Fixes you apply on the Test step will appear here.</p>
+              <p className="mt-3 rounded-[14px] bg-black/[0.035] px-4 py-3 text-[13px] text-ink-4">Protections you turn on in the Test step will appear here.</p>
             ) : (
               <div className="card-shadow mt-3 overflow-hidden rounded-[16px] bg-white">
                 {memory.corrections.map((c, i) => (
@@ -142,7 +142,7 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok-fill text-white"><Check className="h-3 w-3" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-medium text-ink">{c.label}</p>
-                      <p className="mt-0.5 text-[11.5px] text-ink-4">From build {c.build} · {pct(c.networkRate)} of integrations on the platform needed this too</p>
+                      <p className="mt-0.5 text-[11.5px] text-ink-4">{FIX_MEMORY[c.fix].failureType} · Setup {c.build} · {SUGGEST_ONLY.has(c.fix) ? "Asks again next time" : "On next time"} · {pct(c.networkRate)} of businesses needed it (sample)</p>
                     </div>
                   </div>
                 ))}
@@ -151,16 +151,16 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
           </section>
 
           <section className="rounded-[16px] bg-gradient-to-br from-accent/[0.08] to-[#af52de]/[0.07] p-5">
-            <p className="text-[14px] font-semibold text-ink">Shared with our scenario library</p>
+            <p className="text-[14px] font-semibold text-ink">Helps other businesses too</p>
             <p className="mt-1 text-[13px] leading-snug text-ink-2">
-              Fixes, and the payment problem each one prevents, are shared without company names, vendors or amounts. That makes the tests sharper for all {NETWORK_INTEGRATIONS.toLocaleString()} connected integrations. Your preferences stay private to your company.
+              The problems we find are shared without company names, vendors or amounts. That makes the tests better for all {NETWORK_INTEGRATIONS.toLocaleString()} connected businesses (sample number). How you pay stays private to your company.
             </p>
           </section>
 
           <section className="flex gap-3 rounded-[16px] bg-black/[0.035] p-5">
             <svg viewBox="0 0 20 20" fill="currentColor" className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden><path fillRule="evenodd" d="M10 2a4 4 0 0 0-4 4v2H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-1V6a4 4 0 0 0-4-4Zm2 6V6a2 2 0 1 0-4 0v2h4Z" clipRule="evenodd" /></svg>
             <p className="text-[13px] leading-snug text-ink-2">
-              <span className="font-semibold text-ink">The Copilot never learns to skip a safety check.</span> Memory can only add protection. All 8 payment scenarios and the safety review run on every build, whatever it has learned.
+              <span className="font-semibold text-ink">The Copilot never learns to skip a safety check.</span> Memory can only add protection. It can add tests, but can't remove or skip one.
             </p>
           </section>
         </div>

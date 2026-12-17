@@ -1,24 +1,33 @@
 # Kill Switch Audit
 
-> The model plans, writes code and explains. It never decides pass/fail: sandbox scenarios and the safety checklist do. Swapping providers can't weaken the gate.
+> The model understands requests, suggests settings and explains. It never decides whether a test passed, and it never writes code. Swapping providers can't weaken the safety checks.
 
 ## Vendor Dependency Assessment
 
 | Dimension | Current State | Risk Level | 48-Hour Action |
 |-----------|--------------|------------|---------------|
-| **Provider** | One frontier model for the portal / no-code path. Editor path (Claude Code, Cursor) uses the developer's own model via MCP. | M | Pick a backup provider. Lock in no-training, no-retention terms. |
-| **Abstraction** | Every AI call goes through one `Copilot` interface. Simulation and review are deterministic. | L | Keep it. Provider SDKs live in one adapter only. |
-| **Routing** | All model calls go through OpenRouter, so any model can be used without being tied to one vendor's API or contract. | L | Cheap model for chat, frontier for plan + code. Failover set in OpenRouter. Keep the OpenAI-compatible API so we can go direct if OpenRouter itself becomes the risk. |
-| **Eval** | 8 scenarios + seeded-bug target. No provider comparison. | H | Nightly harness on both providers: 95%+ of seeded bugs caught, zero missed duplicate payments or bank changes, ≤25% false alarms. |
+| **Provider** | One frontier model for planning and for working out app changes. We pay for every call. | M | Pick a backup provider. Lock in no-training, no-retention terms. |
+| **Abstraction** | Every AI call goes through one `Copilot` interface. Tests and safety checks don't use AI. | L | Keep it. Provider SDKs live in one adapter only. |
+| **Routing** | All model calls go through OpenRouter, so any model can be used without being tied to one vendor's API or contract. | L | Cheap model for chat, stronger model for plans and app changes. Failover set in OpenRouter. Keep the OpenAI-compatible API so we can go direct if OpenRouter itself becomes the risk. |
+| **Eval** | 12 tests + seeded-problem target. No provider comparison. | H | Nightly harness on both providers: 95%+ of seeded problems caught, zero missed duplicates, bank changes or wrong amounts, ≤25% false alarms. |
 
 ## Portability Score
 **Partial.** Built to be portable and OpenRouter removes single-vendor lock-in, but there's no eval harness yet, so a 48-hour swap isn't proven.
 
 ## If [primary vendor] doubles pricing tomorrow:
-Move chat and explanations to the cheaper model. Safety gate and editor path don't change. Only portal margin takes the hit.
+Move more work to the cheaper model. Safety checks don't change. With a flat $99 price, we absorb the cost, so margin takes the hit.
 
 ## If [primary vendor] ships a competing product:
-They can write payment code. They can't get our sandbox, payment outcomes, scenario library or production access. Make our MCP tools the step their agent has to call, and switch providers if needed.
+A chat assistant could start payments for SMBs. It wouldn't have our payment network, tested connectors, owner limits or monitoring. Let assistants call our setup so we still handle the money, and switch providers if needed.
+
+## App Dependency
+Models aren't the only dependency. We also rely on the apps we embed in.
+
+| Dependency | Risk | Action |
+|------------|------|--------|
+| A connected app changes a field or menu | H: it will happen often | Check each app before every run, pause and ask the user |
+| An app vendor limits or removes our connector | M | Move those customers to the hosted page |
+| An app blocks embedded pages | M | Offer a link instead |
 
 ## Data Terms
 | Item | Status | Owner | Evidence |
@@ -29,6 +38,6 @@ They can write payment code. They can't get our sandbox, payment outcomes, scena
 
 ## Action Plan
 - **This week:** Set up OpenRouter, pick backup model, confirm data terms, single-adapter rule.
-- **This month:** Eval harness v1 (8 scenarios + 60 seeded bugs each for duplicate payments and bank changes) on both providers.
-- **Next month:** Add 60 seeded bugs each for returned payments, stale approvals and out-of-order webhooks (300 in total).
-- **This quarter:** Fire drill: flip 100% of staging traffic, time it.
+- **This month:** Eval harness v1 (12 tests + 60 seeded problems each for duplicates, bank changes and wrong amounts) on both providers.
+- **Next month:** Add 60 seeded problems each for returned payments, changed bills and lost connections (360 in total).
+- **This quarter:** Fire drill: move all test traffic to the backup model, time it.

@@ -9,8 +9,8 @@ export function Header() {
           <Sparkle className="h-4 w-4" />
         </span>
         <h1 className="text-[15px] font-semibold tracking-[-0.02em] text-ink">Payment Automation Copilot</h1>
-        <span className="rounded-full bg-caution-fill/15 px-2 py-0.5 text-[11px] font-semibold text-caution">Sandbox</span>
-        <span className="text-[12px] text-ink-4">Prototype · all data and AI output is mocked</span>
+        <span className="rounded-full bg-caution-fill/15 px-2 py-0.5 text-[11px] font-semibold text-caution">Test mode</span>
+        <span className="text-[12px] text-ink-4">Prototype v3 · all data and AI output is mocked</span>
       </div>
       <p className="text-[13px] text-ink-3">{today}</p>
     </header>

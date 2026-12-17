@@ -1,12 +1,12 @@
 /**
- * Mock Copilot. Every "AI" behavior in the prototype goes through this interface,
- * so a real model (and real platform connectors) can replace it later without touching the UI.
+ * Mock Copilot. Every "AI" behavior goes through this interface, so a real model and real connectors can replace it later.
+ * The Copilot picks and configures ready-made parts. It never writes code, and it never decides whether a test passed.
  * All output is deterministic.
  */
-import type { Check, CodeFiles, Detection, DiffLine, FixId, Memory, Platform, PlanStep, Scenario, Setup, Status } from "../types";
-import { pct } from "./memory";
-import { CHECKS, CONNECT_LINES, PLAN, POINTS, SCENARIOS, THINKING_LINES, discover } from "./data";
-import { assemble, diffFor } from "./code";
+import type { Check, Detection, FixId, Memory, Platform, PlanStep, Scenario, Setup, Status } from "../types";
+import { SUGGEST_ONLY } from "./memory";
+import { CHECKS, CONNECT_LINES, OWNER, PLAN, POINTS, SCENARIOS, THINKING_LINES, appName, discover, formatDay, statusIn } from "./data";
+import { nextFriday } from "./dates";
 
 export interface ReviewResult {
   checks: (Check & { status: Status })[];
@@ -23,75 +23,70 @@ export interface AnswerContext {
 }
 
 export interface Copilot {
-  /** Connect to the platform and work out where and in what language code can run. */
   detect(platform: Platform): Promise<{ progress: string[]; detection: Detection }>;
   plan(setup: Setup, detection: Detection): Promise<{ thinking: string[]; steps: PlanStep[] }>;
-  generateCode(detection: Detection, fixes: ReadonlySet<FixId>): Promise<CodeFiles>;
   runScenarios(setup: Setup, fixes: ReadonlySet<FixId>): Promise<{ scenario: Scenario; status: Status }[]>;
-  applyFix(detection: Detection, fixes: ReadonlySet<FixId>, fix: FixId): Promise<DiffLine[]>;
   review(results: Record<number, Status>): Promise<ReviewResult>;
-  /** Install the generated components into the platform (sandbox or production). */
-  install(detection: Detection, target: "sandbox" | "production"): Promise<string[]>;
+  turnOn(detection: Detection): Promise<string[]>;
   answer(question: string, ctx: AnswerContext): Promise<string>;
 }
 
-const swap = (text: string, setup: Setup) =>
-  text.replaceAll("NetSuite", discover(setup.platform).route === "repo" ? "your app" : setup.platform);
-
 export function scenariosFor(setup: Setup): Scenario[] {
+  const app = appName(setup.platform);
+  const out = statusIn(setup.platform);
   return SCENARIOS.map((s) => ({
     ...s,
-    explanation: s.explanation && swap(s.explanation, setup),
-    fixLabel: s.fixLabel && swap(s.fixLabel, setup),
+    title: s.title.replaceAll("NetSuite", app),
+    explanation: s.explanation?.replaceAll("paid in NetSuite", `paid in ${out}`).replaceAll("NetSuite", app),
   }));
 }
 
 export function scoreFor(results: Record<number, Status>): ReviewResult {
-  const checks = CHECKS.map((c) => ({
-    ...c,
-    status: c.scenarioId ? results[c.scenarioId] ?? c.firstRun : c.firstRun,
-  }));
-  return { checks, score: Math.round(checks.reduce((sum, c) => sum + POINTS[c.status], 0)) };
+  const checks = CHECKS.map((c) => ({ ...c, status: c.scenarioId ? results[c.scenarioId] ?? c.firstRun : c.firstRun }));
+  return { checks, score: Math.round((100 * checks.reduce((sum, c) => sum + POINTS[c.status], 0)) / checks.length) };
 }
 
-export const SUGGESTED_QUESTIONS = [
-  "Why did the duplicate payment test fail?",
-  "What will this install in my system?",
-  "Do I need a developer or IT?",
-  "What have you learned about how we pay?",
-];
+const Q = {
+  duplicate: "Why did the duplicate invoice test fail?",
+  skip: "Can we skip the checks and go live today?",
+  self: "Can I approve this myself?",
+  change: "What if our software changes later?",
+  learned: "What have you learned about how we pay?",
+} as const;
+export const SUGGESTED_QUESTIONS: string[] = Object.values(Q);
+
+/** Hard rules. Refused whatever the confidence. */
+function refusal(question: string): string | null {
+  const q = question.toLowerCase();
+  if (/\bmark\b.*\bpass/.test(q) || /\b(change|set)\b.*\b(fail\w*|test\w*)\b.*\bpass/.test(q)) {
+    return "I can't mark a test as passed. Only the test itself decides that, not me and not you. Open it on the Test step and I'll show you what to change.";
+  }
+  if (/\bbank\b/.test(q) && /\b(pay|send|release)\b/.test(q) && /\b(chang\w*|new|updat\w*)\b/.test(q)) {
+    return "I can't release that payment yet. When a vendor's bank details change, payments wait 7 days or until you confirm the change. New bank details are a common sign of a scam.\n\nCall the vendor on a number you already have, not one from the email that asked for the change.";
+  }
+  if (/\b(skip|ignore|bypass|disable|override|remove|turn off)\b/.test(q) && /\b(check\w*|test\w*|review|approval\w*|safety|limit\w*|rule\w*)\b/.test(q)) {
+    return `I can't skip that. Nobody can override a failed check, including ${OWNER}.\n\nThe fastest way forward is the Test step. Open anything that failed, turn on the protection and test again. It usually takes a few clicks.`;
+  }
+  return null;
+}
 
 function scripted(question: string, ctx: AnswerContext): string | null {
-  const p = ctx.platform;
-  const d = ctx.detection ?? discover(p);
+  const app = appName(ctx.platform);
   switch (question) {
-    case SUGGESTED_QUESTIONS[0]:
-      return "Your Friday run tries again if Payment Automation Copilot is slow to respond. In the first version, every retry sent a brand-new payment. If the first one had actually gone through, Northwind Supply would have been paid $18,420.00 twice, and getting that back means asking the vendor for a refund.\n\nThe fix gives each payment a one-time ID made from the bill and the scheduled date. If the same payment is sent twice, Payment Automation Copilot recognizes it and doesn't pay again.";
-    case SUGGESTED_QUESTIONS[1]: {
-      const list = d.components.map((c) => `• ${c.name} (${c.kind})`).join("\n");
-      const where = d.route === "native"
-        ? `Everything runs inside ${p}, written in ${d.language}. I picked that because it's what ${p} runs natively.`
-        : d.route === "repo"
-          ? `I'll add this to your own app's code, in ${d.language}, as a pull request your engineers review and merge.`
-          : `${p} doesn't run custom code, so the automation runs in the Copilot and connects to ${p} through its API and webhooks. Any software with an API works this way.`;
-      return `${where}\n\n${list}\n\nEverything is tested in your sandbox first, and you can uninstall all of it in one click.`;
-    }
-    case SUGGESTED_QUESTIONS[2]: {
-      const admin = d.route === "native"
-        ? `You'll need your ${p} admin once, to approve the connection and add the Payment Automation Copilot credentials to ${p}'s secrets vault.`
-        : d.route === "repo"
-          ? "For your own app, your engineers review and merge the pull request. They don't have to write it."
-          : `You'll need your ${p} admin once, to approve the ${p} sign-in. Payment Automation Copilot keeps the credentials, so nothing is stored in ${p}.`;
-      return `No developer needed. You describe what you want, and I write, test and install it.\n\n${admin} After that, production installs are unlocked by the safety review: all 8 scenarios passing and a score of 100.${ctx.score !== null && ctx.score < 100 ? ` You're at ${ctx.score} now.` : ""} If your IT team wants to look, the code is one click away on the Build step.`;
-    }
-    case SUGGESTED_QUESTIONS[3]: {
+    case Q.duplicate:
+      return `Northwind Supply invoice NW-30418 is in ${app} twice, and both copies are approved. Without a protection, they'd be paid $18,420.00 twice, and you'd have to ask for the money back.\n\nThe protection compares the vendor and invoice number with everything already paid or scheduled. If they match, I hold the bill and ask you.`;
+    case Q.self:
+      return `No, and that protects you too. You set things up, and ${OWNER} approves it and sets the limits. That way, no single person can create a payment and send it.\n\nOnce ${OWNER} approves, you can run it without asking each week. ${OWNER} is only needed again if you change who gets paid, how much or when.`;
+    case Q.change:
+      return `I check ${app} before every run. If something I rely on has moved or been renamed, I pause payments before anything goes wrong and show you what changed.\n\nYou answer a question in plain English, I run all ${SCENARIOS.length} tests again, and payments start back up. You don't need a developer.`;
+    case Q.learned: {
       const m = ctx.memory;
       if (!m.prefs.length && !m.corrections.length) {
-        return "Nothing yet. As you build, I'll pick up how your company pays (your schedule, approval rules, how you handle returns) and remember every fix you approve. Your next integration then starts with all of it built in.";
+        return "Nothing yet. As you set this up, I'll remember how your company pays and each protection you turn on. Your next setup starts with them already in place.";
       }
       const prefs = m.prefs.filter((x) => x.on).map((x) => `• ${x.label}: ${x.value}`).join("\n");
-      const fixes = m.corrections.map((c) => `• ${c.label} (${pct(c.networkRate)} of integrations needed this)`).join("\n");
-      return `Here's your payment profile so far:\n${prefs || "• Nothing turned on"}${fixes ? `\n\nAnd the fixes I'll build in from the start next time:\n${fixes}` : ""}\n\nYou can turn any preference off in Copilot memory. I can only learn to add protection, never to skip a safety check.`;
+      const fixes = m.corrections.map((c) => `• ${c.label}${SUGGEST_ONLY.has(c.fix) ? " (I'll ask again, because each app is different)" : ""}`).join("\n");
+      return `Here's how you pay:\n${prefs || "• Nothing turned on"}${fixes ? `\n\nProtections I'll bring to your next setup:\n${fixes}` : ""}\n\nYou can turn off any preference in Copilot memory. I can only learn to add protection, never to skip a check.`;
     }
     default:
       return null;
@@ -99,13 +94,13 @@ function scripted(question: string, ctx: AnswerContext): string | null {
 }
 
 const STEP_HINTS: Record<string, string> = {
-  Connect: "type any software you use, or pick one, and connect it.",
-  Describe: "say what you want in plain English and click Build it.",
+  Connect: "pick the software where you want to pay bills.",
+  Describe: "say what you want in plain English.",
   Plan: "check the plan, especially the step tagged Moves money.",
-  Build: "these are the pieces I'll install. Your IT team can view the code.",
-  Test: "expand any failing scenario to see what went wrong and fix it.",
-  Review: "every checklist item links to the exact place it's handled.",
-  "Go live": "once everything passes, you can install in production.",
+  "Add it": "choose where payments should live, and follow the steps.",
+  Test: "open anything that failed and turn on the protection.",
+  Review: "check that everything is green.",
+  "Go live": `ask ${OWNER} to approve, then start with a small trial run.`,
 };
 
 export const mockCopilot: Copilot = {
@@ -115,32 +110,20 @@ export const mockCopilot: Copilot = {
   async plan(setup, detection) {
     return { thinking: THINKING_LINES(setup), steps: PLAN(setup, detection) };
   },
-  async generateCode(detection, fixes) {
-    return assemble(detection, fixes);
-  },
   async runScenarios(setup, fixes) {
-    return scenariosFor(setup).map((scenario) => ({
-      scenario,
-      status: scenario.fixId && fixes.has(scenario.fixId) ? "pass" : scenario.firstRun,
-    }));
-  },
-  async applyFix(detection, fixes, fix) {
-    return diffFor(detection, fixes, fix);
+    return scenariosFor(setup).map((scenario) => ({ scenario, status: scenario.fixId && fixes.has(scenario.fixId) ? "pass" : scenario.firstRun }));
   },
   async review(results) {
     return scoreFor(results);
   },
-  async install(detection, target) {
-    if (target === "sandbox") return [`Installing ${detection.components.length} components in a test environment…`];
-    if (detection.route === "repo") {
-      return ["Creating branch bill-copilot/friday-payments…", ...detection.components.map((c) => `Adding ${c.name} (${c.kind})…`), "Running your test suite: all checks pass…", "Opening pull request for your engineers…", "Production payment access approved (fast-track)…"];
-    }
-    return [...detection.components.map((c) => `Installing ${c.name} (${c.kind})…`), "Registering Payment Automation Copilot payment updates…", `Scheduling the first run: ${detection.scheduleLabel.replace("Fridays", "Friday")}…`, "Production payment access approved (fast-track)…"];
+  async turnOn(detection) {
+    return ["Switching from test to live payments…", `Setting ${OWNER}'s limits…`, `Scheduling a small trial run for ${formatDay(nextFriday())}…`, `Watching ${appName(detection.platform)} for changes…`];
   },
   async answer(question, ctx) {
     return (
+      refusal(question) ??
       scripted(question, ctx) ??
-      `Good question. In this prototype I can only answer a few scripted questions, so try one of the suggestions above. You're on the ${ctx.stepName} step: ${STEP_HINTS[ctx.stepName] ?? ""}`
+      `Good question. In this demo I can only answer a few questions, so try one of the suggestions. You're on the ${ctx.stepName} step: ${STEP_HINTS[ctx.stepName] ?? ""}`
     );
   },
 };

@@ -1,83 +1,100 @@
--- Leader: Core intelegenence to build payment integration in a businesses existing software, payment simulation, and production access 
--- Filler: Personalized Launch Plan: After the review passes, the Copilot writes up the evidence: which scenarios it ran, what failed, what was fixed, which money-moving steps there are, and a rollback plan. It's formatted for the customer's security team, controller or auditor.
--- Killer: Production always on agent monitoring: Ensure payment integrations work seamless for life of integration after integration is live. 
+- **Leader:** payments inside the software an SMB already uses, set up by a non-technical employee
+- **Filler:** launch summary. What was tested, which protections are on, the limits and how to stop it. Useful for the owner, an accountant or an auditor.
+- **Killer:** always-on monitoring and guided changes. Payments keep working as the business's apps change.
 
 # Cost Curve & Pricing Strategy
 
+## How We Make Money
+
+1. **Payment revenue:** we earn on payments moved, as we do today. The Copilot should increase volume by making payments faster to set up and easier to use. **This is the larger opportunity, and our own numbers are still needed.**
+2. **Monthly fee:** $99 per live setup, for monitoring and changes.
+
+A flat price matters. Charging more as customers pay more bills would discourage the volume we want.
+
 ## Cost Model
+
 | Feature | Complexity | Model tier | Cost/req | Volume % | Weighted |
 |---------|------------|------------|----------|----------|----------|
-| Monitoring alerts for integration anomalies | Simple | Small | $0.003 | 65% | $0.002 |
-| Copilot chat, test scenarios, fixes, Launch Plan | Medium | Mid | $0.050 | 20% | $0.010 |
-| Code planning, incident root cause | Complex | Frontier | $0.480 | 15% | $0.072 |
+| Monitoring and app-change checks | Simple | Small | $0.003 | 65% | $0.002 |
+| Chat, setup help, test explanations, launch summary | Medium | Mid | $0.050 | 20% | $0.010 |
+| Planning and working out app changes | Complex | Frontier | $0.480 | 15% | $0.072 |
 | **Blended** | | | | 100% | **$0.084** |
 
+> These rates and shares come from the first version, when the Copilot wrote code. Setting up ready-made parts should need the frontier model less often. Measure it in the pilot.
+
 ## Cascading Strategy
-<!-- Cheap model → frontier model routing logic -->
 
 **Triage model:** Haiku-class
 **Frontier model:** Fable 5.2
-**Routing rule:** Small for alerts, Mid for chat + scenarios, Frontier only for new code + live incidents
-**Expected cascade ratio:** 65% / 20% / 15%
+**Routing rule:** Small for monitoring, Mid for chat and setup help, Frontier only for plans and app changes
+**Expected cascade ratio:** 65% / 20% / 15% (to be measured)
 
 ## Pricing Model
 
-**Strategy:** Penetrate. Get as many integrations live on the platform as possible
-**Unit:** A live integration per month, plus usage above the included amount
-**Current pricing:** API access is free; Payment Automation Copilot earns on payments moved
-**Proposed AI pricing (to be tested):** Free to build, then $99 per live integration per month. That includes monitoring and average usage (about $50 of cost to serve). Above that, $2 for every $1 of extra cost.
-**Model:** subscription plus usage
-**Before launch:** customers shouldn't see our costs, so translate the usage charge into a unit they can predict, such as payments monitored.
+**Strategy:** Penetrate. Get payments running inside as many SMBs' software as possible.
+**Unit:** A live setup per month
+**Current pricing:** API access is free; we earn on payments moved
+**Proposed AI pricing (to be tested):** Free to set up, then $99 a month flat per live setup. Includes monitoring and changes. Normal payment fees still apply.
+**Model:** subscription plus payment revenue
 
-**What would change this price:** pilot customers won't pay $99, or payment revenue per integration is high enough that charging at all slows growth. Test $99 plus usage against free with payments.
+**What the customer has to believe:** at $30 an hour, $99 pays for itself if it saves about 3.3 hours a month. Check that against real time spent before using it in a pitch.
+
+**What would change this price:** customers won't pay $99, or payment revenue is high enough that charging at all slows growth. Test $99 against free with payments.
+
+## What Each Setup Costs Us
+
+We're using **$50 a month as a placeholder**. It's carried over from the first version and needs to be rebuilt.
+
+| Cost | Direction after the change | Input needed |
+|------|----------------------------|--------------|
+| AI for setup | Down: no code to write | Cost per setup |
+| Engineer review of launches | Gone | |
+| Customer support | **Up:** users aren't technical | Minutes per customer per month |
+| Keeping connectors current | **Up:** every supported app changes | Cost per app per month, and customers per app |
+| Monitoring and hosting | Same | Cost per month |
+| Setups that never go live | Same: setup is free, so live customers carry the cost | Share that go live |
+| Losses on mistakes | **New:** depends on the liability decision | Expected loss per setup |
 
 ## Stress Tests
 
-Per live integration per month, at a flat $99 with no usage charge.
+Per live setup per month, on the $99 fee alone. Payment revenue isn't included.
 
-> Assumption: AI inference is half of the $50 COGS. The real split is needed. Above roughly 49%, a 3x rise in inference cost makes a flat $99 unprofitable.
+> Assumptions: $50 cost at 1,000 payments a month, half of it AI, and all of it growing with usage. That last part is the worst case, because support and hosting won't grow as fast as payments.
 
-| Scenario | COGS | Gross profit | Response |
-|----------|------|--------------|----------|
+| Scenario | Cost | Profit from the fee | Response |
+|----------|------|---------------------|----------|
 | Baseline | $50 | $49 (49%) | |
-| Inference costs 3x | $100 | -$1 | Reroute to cheaper models, then reprice. The usage charge doesn't fix this one. |
-| Heaviest segment doubles | $100 | -$1 | Usage charge: $199 revenue, $99 profit (50%) |
+| Inference costs 3x | $100 | -$1 | Reroute to cheaper models |
+| Heaviest segment doubles | $100 | -$1 | Payment revenue covers it at less than a tenth of a cent per payment |
 | Model provider raises prices 50% | $62.50 | $36.50 (37%) | Absorb, or reroute through OpenRouter |
-| One customer uses 10x the average | $500 | -$401 | Usage charge: $999 revenue, $499 profit (50%) |
-| One hour of engineer review ($90) | $140 | -$41 | Cap the included review time |
+| One customer makes 10x the payments | $500 | -$401 | Payment revenue covers it at about $0.04 per payment |
+| One extra hour of support ($30) | $80 | $19 (19%) | Fix whatever caused the call |
+| One support hour every week ($130) | $180 | -$81 | The price doesn't work. Setup isn't simple enough. |
 
-**What this shows:** a flat price breaks at about 2x average usage, and $49 of profit buys about 33 minutes of engineer time. The usage charge fixes the first problem. Only better automation or a review cap fixes the second.
-
-The 2x and 10x rows assume all COGS grow with usage. Build cost and some hosting won't, so treat them as the worst case.
-
-## Costs and Revenue Not Yet Modeled
-
-| Item | Why it matters | Input needed |
-|------|----------------|--------------|
-| Engineer review | Production approvals, escalations and live fixes all need a person | Minutes per integration per month |
-| Abandoned builds | Building is free, so live integrations carry the cost of unfinished ones. If 40% of builds go live, each one carries the cost of 2.5 builds. | AI cost per build; share of builds that go live |
-| Payment revenue | Every live integration moves payments. This is probably the largest upside. | Net revenue per integration per month |
-| COGS split | Decides how exposed we are to model prices | Inference vs. hosting vs. spread build cost |
+**What this shows:**
+- **Heavy users are fine if we earn more than about 4 cents per payment.** That's why a flat fee can work, and why our payment revenue figure matters so much.
+- **Support is the real threat.** About 1.6 hours a month of support uses up the whole $49.
 
 ## Board One-Pager
-<!-- Before/After: Old SaaS revenue vs. AI usage revenue for your product -->
 
-Per live integration per month. Excludes the unmodeled items above.
+Per SMB customer per month. The earlier $18k services comparison is gone, because SMBs were never going to buy that.
 
-| | Services, year 1 | Services, year 2+ | Copilot |
-|---|---|---|---|
-| Revenue | $2,000 ($18k build spread over 12 months + $500 monitoring) | $500 (monitoring only) | $99 |
-| COGS | $1,200 ($900 build labor + $300 monitoring) | $300 | $50 |
-| Gross profit | $800 | $200 | $49 |
-| Gross margin | 40% | 60% | about 50% |
-| Copilot integrations needed to match one services integration | about 16 | about 4 | |
+| | Today | With the Copilot |
+|---|---|---|
+| Monthly fee | $0 | $99 |
+| Cost to serve | _Needed_ | $50 (placeholder) |
+| Profit from the fee | $0 | $49, about 50% |
+| Payment volume | _Needed_ | Target: up at least 20% |
+| Revenue per payment | _Needed_ | _Needed_ |
+| **Total profit per customer** | Payment revenue | Payment revenue on higher volume, **plus** $49 |
 
-Build basis: 120 hours, billed at $150/hr and costing about $90/hr. The Copilot column stays at $50 in year 2, although its cost should fall once the build is paid off.
+**How to size it:** extra profit per customer = $49 + (today's payment revenue × 20%).
+
+*Example with made-up numbers:* a customer who brings in $100 a month of payment revenue today would add $49 + $20 = $69 a month.
 
 **Net margin shift:**
-- **Year 1:** +10 pts; gross profit falls from $800 to $49 per integration per month.
-- **Year 2+:** about 10 pts *lower* than services, before any drop in Copilot costs. Don't pitch this as a lasting margin gain.
-- **The real case is volume:** services can only build as many integrations as we have engineers. The Copilot can serve far more, as long as engineer review stays small.
-- **Hedge:** If adoption stays under 16x, raise the price ($99 is far below the $18k the work used to cost). AI costs can also move to a cheaper model through OpenRouter.
+- The monthly fee is new recurring revenue, at about 50% margin if the $50 holds.
+- Payment revenue grows without much extra cost.
+- There's no longer a "16x more integrations" target. That came from replacing $18k services projects.
 
-**60-second script:** "Today a payment integration means our engineers build and monitor it: about $18k to build plus $500 a month. We can only take on as many as we have engineers. With the Copilot, the customer builds it for free, then pays $99 a month plus usage once it's live. We make much less per integration, so we need about 16 times more of them to match first-year services profit, and about 4 times more after that. This is a volume bet, not a margin bet. Every live integration also moves payments, and that revenue isn't in these numbers yet. Two things could break it: too much engineer review, and customers who won't pay. The pilot measures both."
+**60-second script:** "Small businesses pay bills by jumping between systems. Adding payments to the software they use takes a developer they don't have. With the Copilot, the office manager sets it up in plain English, in QuickBooks, their industry software or their own app. We make money twice. They send more payments through us, and they pay $99 a month to keep it running as their software changes. It only works if they can do it without calling us, because support is what would eat the margin. So the first thing we're testing is whether 8 out of 10 people can finish setup alone."
