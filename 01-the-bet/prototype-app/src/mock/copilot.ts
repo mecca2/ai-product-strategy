@@ -66,22 +66,22 @@ function scripted(question: string, ctx: AnswerContext): string | null {
   const d = ctx.detection ?? discover(p);
   switch (question) {
     case SUGGESTED_QUESTIONS[0]:
-      return "Your Friday run tries again if BILL is slow to respond. In the first version, every retry sent a brand-new payment. If the first one had actually gone through, Northwind Supply would have been paid $18,420.00 twice, and getting that back means asking the vendor for a refund.\n\nThe fix gives each payment a one-time ID made from the bill and the scheduled date. If the same payment is sent twice, BILL recognizes it and doesn't pay again.";
+      return "Your Friday run tries again if Payment Automation Copilot is slow to respond. In the first version, every retry sent a brand-new payment. If the first one had actually gone through, Northwind Supply would have been paid $18,420.00 twice, and getting that back means asking the vendor for a refund.\n\nThe fix gives each payment a one-time ID made from the bill and the scheduled date. If the same payment is sent twice, Payment Automation Copilot recognizes it and doesn't pay again.";
     case SUGGESTED_QUESTIONS[1]: {
       const list = d.components.map((c) => `• ${c.name} (${c.kind})`).join("\n");
       const where = d.route === "native"
         ? `Everything runs inside ${p}, written in ${d.language}. I picked that because it's what ${p} runs natively.`
         : d.route === "repo"
           ? `I'll add this to your own app's code, in ${d.language}, as a pull request your engineers review and merge.`
-          : `${p} doesn't run custom code, so the automation runs in BILL and connects to ${p} through its API and webhooks. Any software with an API works this way.`;
+          : `${p} doesn't run custom code, so the automation runs in the Copilot and connects to ${p} through its API and webhooks. Any software with an API works this way.`;
       return `${where}\n\n${list}\n\nEverything is tested in your sandbox first, and you can uninstall all of it in one click.`;
     }
     case SUGGESTED_QUESTIONS[2]: {
       const admin = d.route === "native"
-        ? `You'll need your ${p} admin once, to approve the connection and add the BILL credentials to ${p}'s secrets vault.`
+        ? `You'll need your ${p} admin once, to approve the connection and add the Payment Automation Copilot credentials to ${p}'s secrets vault.`
         : d.route === "repo"
           ? "For your own app, your engineers review and merge the pull request. They don't have to write it."
-          : `You'll need your ${p} admin once, to approve the ${p} sign-in. BILL keeps the credentials, so nothing is stored in ${p}.`;
+          : `You'll need your ${p} admin once, to approve the ${p} sign-in. Payment Automation Copilot keeps the credentials, so nothing is stored in ${p}.`;
       return `No developer needed. You describe what you want, and I write, test and install it.\n\n${admin} After that, production installs are unlocked by the safety review: all 8 scenarios passing and a score of 100.${ctx.score !== null && ctx.score < 100 ? ` You're at ${ctx.score} now.` : ""} If your IT team wants to look, the code is one click away on the Build step.`;
     }
     case SUGGESTED_QUESTIONS[3]: {
@@ -135,7 +135,7 @@ export const mockCopilot: Copilot = {
     if (detection.route === "repo") {
       return ["Creating branch bill-copilot/friday-payments…", ...detection.components.map((c) => `Adding ${c.name} (${c.kind})…`), "Running your test suite: all checks pass…", "Opening pull request for your engineers…", "Production payment access approved (fast-track)…"];
     }
-    return [...detection.components.map((c) => `Installing ${c.name} (${c.kind})…`), "Registering BILL payment updates…", `Scheduling the first run: ${detection.scheduleLabel.replace("Fridays", "Friday")}…`, "Production payment access approved (fast-track)…"];
+    return [...detection.components.map((c) => `Installing ${c.name} (${c.kind})…`), "Registering Payment Automation Copilot payment updates…", `Scheduling the first run: ${detection.scheduleLabel.replace("Fridays", "Friday")}…`, "Production payment access approved (fast-track)…"];
   },
   async answer(question, ctx) {
     return (

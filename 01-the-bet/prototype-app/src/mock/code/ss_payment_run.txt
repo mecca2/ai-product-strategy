@@ -3,8 +3,8 @@
  * @NScriptType ScheduledScript
  * @NModuleScope SameAccount
  *
- * BILL Friday payment run: pays approved vendor bills due by Friday through BILL.
- * Installed in {{SYSTEM}} by Payment Automation Copilot. BILL endpoint names are illustrative.
+ * Payment Automation Copilot Friday payment run: pays approved vendor bills due by Friday through the Copilot.
+ * Installed in {{SYSTEM}} by Payment Automation Copilot. Payment Automation Copilot endpoint names are illustrative.
  */
 define(["N/search", "N/record", "N/runtime", "./bill_client"], (search, record, runtime, bill) => {
   const execute = () => {
@@ -40,7 +40,7 @@ define(["N/search", "N/record", "N/runtime", "./bill_client"], (search, record, 
     }
 @@end
 @@begin tags=idempotent
-    // Step 4: create the payment in BILL (moves money)
+    // Step 4: create the payment in the Copilot (moves money)
     const payment = bill.post("/v3/payments", {
       billId: vb.getValue("custbody_bill_id"),
       externalBillId: billId,

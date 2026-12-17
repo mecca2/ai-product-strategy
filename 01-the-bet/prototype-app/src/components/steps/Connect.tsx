@@ -15,7 +15,7 @@ interface Props {
 
 const ROUTES: { route: Route; title: string; body: string; example: string; tint: string; icon: string }[] = [
   { route: "native", title: "Built inside it", body: "If the software runs its own code, the Copilot writes it in that software's language and installs it there.", example: "NetSuite, Salesforce, Business Central", tint: "from-[#0071e3] to-[#5e5ce6]", icon: "M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5v-9ZM7.5 8l-1.5 2 1.5 2M12.5 8l1.5 2-1.5 2" },
-  { route: "api", title: "Connected through its API", body: "If it doesn't run code but has an API, BILL hosts the automation and connects to it.", example: "QuickBooks Online, Procore, most SaaS tools", tint: "from-[#30b0c7] to-[#34c759]", icon: "M8 12a3 3 0 0 0 4.2.3l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8M12 8a3 3 0 0 0-4.2-.3L5.5 10a3 3 0 0 0 4.2 4.2l.8-.8" },
+  { route: "api", title: "Connected through its API", body: "If it doesn't run code but has an API, Payment Automation Copilot hosts the automation and connects to it.", example: "QuickBooks Online, Procore, most SaaS tools", tint: "from-[#30b0c7] to-[#34c759]", icon: "M8 12a3 3 0 0 0 4.2.3l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8M12 8a3 3 0 0 0-4.2-.3L5.5 10a3 3 0 0 0 4.2 4.2l.8-.8" },
   { route: "repo", title: "Added to your own app", body: "For software your company built, the Copilot reads the code, matches its language and opens a pull request.", example: "Internal portals and apps", tint: "from-[#af52de] to-[#ff375f]", icon: "M6.5 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM6.5 14.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM16.5 14.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM5 7v6M15 13V9.5A2.5 2.5 0 0 0 12.5 7H9m0 0 1.5-1.5M9 7l1.5 1.5" },
 ];
 
@@ -34,8 +34,8 @@ export function Connect({ platform, onPlatform, progress, shown, connecting, det
   const route = detection ? ROUTES.find((r) => r.route === detection.route)! : null;
   return (
     <div className="animate-fade-in">
-      <StepHeader eyebrow="Step 1 · Connect" title="Where do you want BILL payments to happen?">
-        Name any software your team already uses, whether it's an ERP, an industry tool or an app your company built. The Copilot works out how to plug BILL's payment rails into it and picks the right language, so you never have to.
+      <StepHeader eyebrow="Step 1 · Connect" title="Where do you want Payment Automation Copilot payments to happen?">
+        Name any software your team already uses, whether it's an ERP, an industry tool or an app your company built. The Copilot works out how to plug our payment rails into it and picks the right language, so you never have to.
       </StepHeader>
 
       <Card className="p-7">
@@ -129,7 +129,7 @@ export function Connect({ platform, onPlatform, progress, shown, connecting, det
                   ? `Detected from your ${detection.platform} account. Everything will run inside ${detection.platform}.`
                   : detection.route === "repo"
                     ? "Detected from your repository. The Copilot writes in the same language and opens a pull request your engineers review."
-                    : `${detection.platform} doesn't run custom code, so BILL hosts the automation and connects to ${detection.platform} through its API.`}
+                    : `${detection.platform} doesn't run custom code, so Payment Automation Copilot hosts the automation and connects to ${detection.platform} through its API.`}
               </p>
             </div>
 

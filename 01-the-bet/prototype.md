@@ -20,7 +20,7 @@ Stop or reframe the bet if any of these happen:
 - **Adoption:** in a 30-day pilot, fewer than 40% of developers who start a build finish simulation and safety review.
 - **Speed:** after 60 days, time from first sandbox call to production approval hasn't dropped at least 30% compared with developers not using the Copilot.
 - **Accuracy:** the safety review misses more than 1 in 20 seeded payment bugs in a test set, or more than 25% of its flags are false alarms.
-- **Policy:** BILL decides not to tie production access to the safety review. Without that, the moat score drops back to 2/5.
+- **Policy:** We decide not to tie production access to the safety review. Without that, the moat score drops back to 2/5.
 
 ---
 
@@ -29,21 +29,21 @@ Stop or reframe the bet if any of these happen:
 ## Instructions for Claude Code
 - Read this whole file before writing code, then build the prototype without stopping to ask questions. Where something is unspecified, make a reasonable choice and list it under "Decisions" in the app's README.
 - Build it in `01-the-bet/prototype-app/` and add a `.gitignore` there for `node_modules/` and `dist/`.
-- This is a **front-end-only demo**. Make no real BILL API calls and no real AI model calls, use no secrets, and include no login. All data and all "AI" output is mocked and deterministic, so the demo works the same way every time.
+- This is a **front-end-only demo**. Make no real payments API calls and no real AI model calls, use no secrets, and include no login. All data and all "AI" output is mocked and deterministic, so the demo works the same way every time.
 - When you're done, check every item under "Acceptance criteria" and fix anything that fails.
 
 ## Summary prompt (course format)
 ```
 Build me a web app prototype for an AI copilot product called Payment Automation Copilot.
 
-Who: Developers at software companies and mid-market businesses building payment integrations on BILL
+Who: Developers at software companies and mid-market businesses building payment integrations on the platform
 Core task: Turn a plain-English payment workflow into code that is tested against real-world payment failures and ready for production
-First screen: Project setup: language, system being connected, workflow type, BILL API experience, and a goal in plain English
+First screen: Project setup: language, system being connected, workflow type, payments API experience, and a goal in plain English
 AI moment: Developer describes the goal →
 * AI plans the steps and flags which ones move money
 * AI writes the code
 * AI runs it through payment failure scenarios, explains what broke, and applies fixes
-* AI scores production readiness against BILL's payment-safety checklist
+* AI scores production readiness against our payment-safety checklist
 Output: How ready the integration is for production
 * Scenarios passed, before vs. after fixes
 * Readiness score, before vs. after
@@ -75,7 +75,7 @@ Maya, a backend developer at a mid-market distributor. Goal: "Pay approved bills
   - Language: Node.js / Python
   - System being connected: NetSuite / QuickBooks Online / Sage Intacct / Custom ERP / Internal tool
   - Workflow type: Pay bills (AP) / Get paid (AR) / Sync vendors
-  - BILL API experience: New / Some / Expert
+  - payments API experience: New / Some / Expert
 - **Goal:** a text box, prefilled with Maya's goal, plus three example chips that replace the text when clicked.
 - **Primary button:** "Build it".
 - Only the Pay bills + NetSuite + Node.js path needs full mock content. Other selections can reuse the same content with the labels swapped.
@@ -160,11 +160,11 @@ Before vs. after, updating live:
 - Keyboard accessible: visible focus states, buttons reachable by Tab, and text contrast that meets WCAG AA.
 
 ## Mock data rules
-- Use fictional companies only (e.g. Northwind Supply, Bluebird Logistics, Cedar & Pine Office). No real customer names, internal BILL data, roadmap details or metrics.
+- Use fictional companies only (e.g. Northwind Supply, Bluebird Logistics, Cedar & Pine Office). No real customer names, internal company data, roadmap details or metrics.
 - Use realistic amounts and dates relative to today.
 
 ## Out of scope
-Real authentication, real BILL API calls, real AI model calls, a backend, multiple pages, mobile layout.
+Real authentication, real payments API calls, real AI model calls, a backend, multiple pages, mobile layout.
 
 ## Acceptance criteria
 - [ ] `npm install && npm run build` succeeds with no errors, and the app runs with `npm run dev`.
@@ -182,7 +182,7 @@ Real authentication, real BILL API calls, real AI model calls, a backend, multip
 3. Show the code, then **Run payment simulation**: 3 failures and a warning that a coding agent wouldn't have tested for.
 4. Expand the duplicate-payment failure: "This would have paid a vendor twice." Click **Apply all fixes** and **Re-run**, and everything turns green.
 5. Show the readiness score moving from 56 to 100, then request production access and show the health view.
-6. Close with: "Any AI can write the code. Only BILL can prove it's safe to move money."
+6. Close with: "Any AI can write the code. Only Payment Automation Copilot can prove it's safe to move money."
 
 ## Deploy and capture
 1. In `01-the-bet/prototype-app/`, run `npm run build`.

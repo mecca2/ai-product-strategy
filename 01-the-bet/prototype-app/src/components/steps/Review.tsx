@@ -27,7 +27,7 @@ export function Review({ review, firstScore, unverified, onViewInCode, onBackToS
   return (
     <div className="animate-fade-in">
       <StepHeader eyebrow="Step 6 · Review" title="Payment-safety review">
-        What the Copilot built, scored against BILL's payment-safety checklist. Pass = 12.5 points, warning = 6, fail = 0.
+        What the Copilot built, scored against our payment-safety checklist. Pass = 12.5 points, warning = 6, fail = 0.
       </StepHeader>
 
       <div className="mb-5 flex gap-4">

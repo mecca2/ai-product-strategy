@@ -142,7 +142,7 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok-fill text-white"><Check className="h-3 w-3" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-medium text-ink">{c.label}</p>
-                      <p className="mt-0.5 text-[11.5px] text-ink-4">From build {c.build} · {pct(c.networkRate)} of integrations on BILL needed this too</p>
+                      <p className="mt-0.5 text-[11.5px] text-ink-4">From build {c.build} · {pct(c.networkRate)} of integrations on the platform needed this too</p>
                     </div>
                   </div>
                 ))}
@@ -151,7 +151,7 @@ export function MemorySheet({ memory, company, onToggle, onClose }: { memory: Me
           </section>
 
           <section className="rounded-[16px] bg-gradient-to-br from-accent/[0.08] to-[#af52de]/[0.07] p-5">
-            <p className="text-[14px] font-semibold text-ink">Shared with BILL's scenario library</p>
+            <p className="text-[14px] font-semibold text-ink">Shared with our scenario library</p>
             <p className="mt-1 text-[13px] leading-snug text-ink-2">
               Fixes, and the payment problem each one prevents, are shared without company names, vendors or amounts. That makes the tests sharper for all {NETWORK_INTEGRATIONS.toLocaleString()} connected integrations. Your preferences stay private to your company.
             </p>

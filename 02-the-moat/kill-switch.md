@@ -18,7 +18,7 @@
 Move chat and explanations to the cheaper model. Safety gate and editor path don't change. Only portal margin takes the hit.
 
 ## If [primary vendor] ships a competing product:
-They can write payment code. They can't get BILL's sandbox, payment outcomes, scenario library or production access. Make our MCP tools the step their agent has to call, and switch providers if needed.
+They can write payment code. They can't get our sandbox, payment outcomes, scenario library or production access. Make our MCP tools the step their agent has to call, and switch providers if needed.
 
 ## Action Plan
 - **This week:** Set up OpenRouter, pick backup model, confirm data terms, single-adapter rule.

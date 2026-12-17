@@ -7,12 +7,12 @@ export const GOAL_EXAMPLES: { label: string; goal: string; workflow: Workflow }[
   { label: "Friday bill run", goal: MAYA_GOAL, workflow: "Pay bills (AP)" },
   {
     label: "Collect invoices",
-    goal: "Send customer invoices through BILL so customers can pay online, and record each payment when it settles.",
+    goal: "Send customer invoices through the Copilot so customers can pay online, and record each payment when it settles.",
     workflow: "Get paid (AR)",
   },
   {
     label: "Vendor sync",
-    goal: "Keep our vendor list in sync with BILL every night, and hold any vendor whose bank details changed until AP checks them.",
+    goal: "Keep our vendor list in sync with Payment Automation Copilot every night, and hold any vendor whose bank details changed until AP checks them.",
     workflow: "Sync vendors",
   },
 ];
@@ -41,13 +41,13 @@ const NATIVE_GO_LIVE = { goLiveLabel: "Install in production", goLiveDone: "Live
 const API_GO_LIVE = { goLiveLabel: "Turn on in production", goLiveDone: "Live with" };
 
 const hostedComponents = (p: Platform) => [
-  { name: "BILL-hosted payment automation", kind: "Runs in BILL", description: `Finds approved bills in ${p} every Friday and pays them through BILL.`, file: "bill_hosted_automation.js", movesMoney: true },
+  { name: "Copilot-hosted payment automation", kind: "Runs in the Copilot", description: `Finds approved bills in ${p} every Friday and pays them through the Copilot.`, file: "hosted_automation.js", movesMoney: true },
   { name: `${p} connection`, kind: "Secure sign-in connection", description: `Reads bills and vendors, and writes payment status back to ${p}.` },
   { name: "Payment status updates", kind: "Webhooks", description: `Marks bills paid in ${p} when payments clear, and reopens them if a payment is returned.` },
-  { name: "BILL status", kind: "Custom field on bills", description: `Shows each bill's BILL payment status right inside ${p}.` },
+  { name: "Payment Automation Copilot status", kind: "Custom field on bills", description: `Shows each bill's Payment Automation Copilot payment status right inside ${p}.` },
 ];
 
-const hostedNote = (p: Platform) => `// BILL-hosted automation: ${p} doesn't run custom code, so BILL runs this and connects through ${p}'s API.`;
+const hostedNote = (p: Platform) => `// Copilot-hosted automation: ${p} doesn't run custom code, so Payment Automation Copilot runs this and connects through ${p}'s API.`;
 
 /** Pre-profiled systems: the Copilot already knows where code can run in these. */
 const PROFILES: Record<string, Detection> = {
@@ -65,20 +65,20 @@ const PROFILES: Record<string, Detection> = {
     access: [
       { label: "Read vendor bills and vendors" },
       { label: "Add scripts, custom fields and a saved search" },
-      { label: "Record bill payments in NetSuite when BILL payments clear" },
-      { label: "Send payments through BILL", movesMoney: true },
+      { label: "Record bill payments in NetSuite when Payment Automation Copilot payments clear" },
+      { label: "Send payments through the Copilot", movesMoney: true },
     ],
     codeKind: "suitescript",
     scheduleLabel: SCHEDULE,
     ...NATIVE_GO_LIVE,
     components: [
-      { name: "BILL Friday payment run", kind: "Scheduled script", description: `Runs ${SCHEDULE} and pays approved bills due that week through BILL.`, file: "bill_friday_payment_run.js", movesMoney: true },
-      { name: "BILL payment status listener", kind: "Suitelet", description: "Receives cleared, returned and failed updates from BILL and updates each bill.", file: "bill_status_listener.js" },
-      { name: "BILL client", kind: "Script module", description: "Shared connection to BILL, with automatic retries and an audit trail.", file: "bill_client.js" },
+      { name: "Payment Automation Copilot Friday payment run", kind: "Scheduled script", description: `Runs ${SCHEDULE} and pays approved bills due that week through the Copilot.`, file: "friday_payment_run.js", movesMoney: true },
+      { name: "Payment Automation Copilot payment status listener", kind: "Suitelet", description: "Receives cleared, returned and failed updates from the Copilot and updates each bill.", file: "payment_status_listener.js" },
+      { name: "Payment Automation Copilot client", kind: "Script module", description: "Shared connection to the Copilot, with automatic retries and an audit trail.", file: "payments_client.js" },
       { name: "Approved bills due Friday", kind: "Saved search", description: "The list of bills the payment run picks up. Open it in NetSuite anytime." },
-      { name: "BILL payment ID, BILL status", kind: "Custom fields on Vendor Bill", description: "Shows where each bill stands in BILL, right on the bill." },
-      { name: "BILL audit log", kind: "Custom record", description: "One row for every payment action, for audit and month-end review." },
-      { name: "BILL credentials", kind: "API secrets", description: "Kept in NetSuite's secrets vault, added by your admin. Never in code." },
+      { name: "Copilot payment ID, Copilot status", kind: "Custom fields on Vendor Bill", description: "Shows where each bill stands in the Copilot, right on the bill." },
+      { name: "Payment Automation Copilot audit log", kind: "Custom record", description: "One row for every payment action, for audit and month-end review." },
+      { name: "Payment Automation Copilot credentials", kind: "API secrets", description: "Kept in NetSuite's secrets vault, added by your admin. Never in code." },
     ],
   },
   Salesforce: {
@@ -95,17 +95,17 @@ const PROFILES: Record<string, Detection> = {
     access: [
       { label: "Read payables and vendor accounts" },
       { label: "Add Apex classes, a scheduled Flow and custom fields" },
-      { label: "Send payments through BILL", movesMoney: true },
+      { label: "Send payments through the Copilot", movesMoney: true },
     ],
     codeKind: "suitescript",
     previewNote: "This preview shows the NetSuite version. For Salesforce, the Copilot writes the same logic as Apex classes and a scheduled Flow.",
     scheduleLabel: SCHEDULE,
     ...NATIVE_GO_LIVE,
     components: [
-      { name: "BillPaymentRun", kind: "Apex class + scheduled Flow", description: `Runs ${SCHEDULE} and pays approved payables through BILL.`, file: "bill_friday_payment_run.js", movesMoney: true },
-      { name: "BillStatusListener", kind: "Apex REST endpoint", description: "Receives cleared, returned and failed updates from BILL.", file: "bill_status_listener.js" },
-      { name: "BILL", kind: "Named Credential", description: "Keeps the BILL connection secure. Never in code.", file: "bill_client.js" },
-      { name: "BILL Payment ID, BILL Status", kind: "Custom fields on Payable", description: "Shows where each payable stands in BILL." },
+      { name: "BillPaymentRun", kind: "Apex class + scheduled Flow", description: `Runs ${SCHEDULE} and pays approved payables through the Copilot.`, file: "friday_payment_run.js", movesMoney: true },
+      { name: "BillStatusListener", kind: "Apex REST endpoint", description: "Receives cleared, returned and failed updates from the Copilot.", file: "payment_status_listener.js" },
+      { name: "Payment Automation Copilot", kind: "Named Credential", description: "Keeps the Payment Automation Copilot connection secure. Never in code.", file: "payments_client.js" },
+      { name: "Copilot Payment ID, Copilot Status", kind: "Custom fields on Payable", description: "Shows where each payable stands in the Copilot." },
     ],
   },
   "Business Central": {
@@ -122,16 +122,16 @@ const PROFILES: Record<string, Detection> = {
     access: [
       { label: "Read purchase invoices and vendors" },
       { label: "Install an extension and a job queue entry" },
-      { label: "Send payments through BILL", movesMoney: true },
+      { label: "Send payments through the Copilot", movesMoney: true },
     ],
     codeKind: "suitescript",
     previewNote: "This preview shows the NetSuite version. For Business Central, the Copilot writes the same logic as an AL extension.",
     scheduleLabel: SCHEDULE,
     ...NATIVE_GO_LIVE,
     components: [
-      { name: "BILL Friday payment run", kind: "Job queue entry", description: `Runs ${SCHEDULE} and pays approved invoices through BILL.`, file: "bill_friday_payment_run.js", movesMoney: true },
-      { name: "BILL status listener", kind: "API page", description: "Receives cleared, returned and failed updates from BILL.", file: "bill_status_listener.js" },
-      { name: "BILL Payments extension", kind: "AL extension (.app)", description: "Adds BILL payment fields and actions to purchase invoices.", file: "bill_client.js" },
+      { name: "Payment Automation Copilot Friday payment run", kind: "Job queue entry", description: `Runs ${SCHEDULE} and pays approved invoices through the Copilot.`, file: "friday_payment_run.js", movesMoney: true },
+      { name: "Payment Automation Copilot status listener", kind: "API page", description: "Receives cleared, returned and failed updates from the Copilot.", file: "payment_status_listener.js" },
+      { name: "Payment Automation Copilot Payments extension", kind: "AL extension (.app)", description: "Adds Payment Automation Copilot payment fields and actions to purchase invoices.", file: "payments_client.js" },
     ],
   },
   "QuickBooks Online": {
@@ -140,15 +140,15 @@ const PROFILES: Record<string, Detection> = {
     edition: "QuickBooks Online Advanced",
     discoveredVia: "Known platform profile + your company settings",
     extension: "No in-product code. Connects through the QuickBooks API and webhooks.",
-    language: "None needed in QuickBooks. BILL runs the automation (Node.js).",
-    builtIn: "a BILL-hosted automation (Node.js)",
-    installMethod: "BILL-hosted automation, connected with QuickBooks sign-in",
+    language: "None needed in QuickBooks. Payment Automation Copilot runs the automation (Node.js).",
+    builtIn: "a Copilot-hosted automation (Node.js)",
+    installMethod: "Copilot-hosted automation, connected with QuickBooks sign-in",
     route: "api",
     found: ["1,284 bills", "312 vendors", "Custom field slots available on bills"],
     access: [
       { label: "Read bills and vendors" },
       { label: "Update bill status and record bill payments" },
-      { label: "Send payments through BILL", movesMoney: true },
+      { label: "Send payments through the Copilot", movesMoney: true },
     ],
     codeKind: "hosted",
     codeNote: hostedNote("QuickBooks Online"),
@@ -162,15 +162,15 @@ const PROFILES: Record<string, Detection> = {
     edition: "Sage Intacct",
     discoveredVia: "Known platform profile + your company settings",
     extension: "Smart Events can call out, but there's no general-purpose in-product code.",
-    language: "None needed in Sage Intacct. BILL runs the automation (Node.js).",
-    builtIn: "a BILL-hosted automation (Node.js)",
-    installMethod: "BILL-hosted automation, triggered by Sage Intacct Smart Events",
+    language: "None needed in Sage Intacct. Payment Automation Copilot runs the automation (Node.js).",
+    builtIn: "a Copilot-hosted automation (Node.js)",
+    installMethod: "Copilot-hosted automation, triggered by Sage Intacct Smart Events",
     route: "api",
     found: ["1,284 AP bills", "312 vendors", "AP approval policy enabled"],
     access: [
       { label: "Read AP bills and vendors" },
       { label: "Add a Smart Event and update bill status" },
-      { label: "Send payments through BILL", movesMoney: true },
+      { label: "Send payments through the Copilot", movesMoney: true },
     ],
     codeKind: "hosted",
     codeNote: hostedNote("Sage Intacct"),
@@ -203,7 +203,7 @@ function inHouse(name: string): Detection {
     access: [
       { label: "Read your repository" },
       { label: "Open a pull request (your engineers review and merge)" },
-      { label: "Send payments through BILL", movesMoney: true },
+      { label: "Send payments through the Copilot", movesMoney: true },
     ],
     codeKind: "hosted",
     codeFileName: "src/payments/bill-payments.js",
@@ -212,8 +212,8 @@ function inHouse(name: string): Detection {
     goLiveLabel: "Send pull request to engineers",
     goLiveDone: "Ready to merge in",
     components: [
-      { name: "BILL payments module", kind: "src/payments/bill-payments.js", description: "Finds approved bills every Friday and pays them through BILL.", file: "src/payments/bill-payments.js", movesMoney: true },
-      { name: "Payment status route", kind: "POST /webhooks/bill", description: "Receives cleared, returned and failed updates from BILL and updates each bill." },
+      { name: "Payment Automation Copilot payments module", kind: "src/payments/bill-payments.js", description: "Finds approved bills every Friday and pays them through the Copilot.", file: "src/payments/bill-payments.js", movesMoney: true },
+      { name: "Payment status route", kind: "POST /webhooks/payments", description: "Receives cleared, returned and failed updates from the Copilot and updates each bill." },
       { name: "Friday schedule", kind: "Scheduled job", description: `Runs the payment module ${SCHEDULE}.` },
       { name: "Bill status columns", kind: "Database migration", description: "Adds bill_payment_id and bill_status to your bills table." },
       { name: "Payment safety tests", kind: "Test suite", description: "The 8 payment scenarios, added to your tests so they run on every change." },
@@ -221,7 +221,7 @@ function inHouse(name: string): Detection {
   };
 }
 
-/** Any other software: discover its API from public developer docs, and let BILL host the automation. */
+/** Any other software: discover its API from public developer docs, and let Payment Automation Copilot host the automation. */
 function discovered(name: string): Detection {
   return {
     platform: name,
@@ -229,15 +229,15 @@ function discovered(name: string): Detection {
     edition: name,
     discoveredVia: `${name}'s public developer docs (sample discovery)`,
     extension: `No in-product code found in ${name}'s docs. Connects through its API and webhooks.`,
-    language: `None needed in ${name}. BILL runs the automation (Node.js).`,
-    builtIn: "a BILL-hosted automation (Node.js)",
-    installMethod: `BILL-hosted automation, connected with ${name} sign-in`,
+    language: `None needed in ${name}. Payment Automation Copilot runs the automation (Node.js).`,
+    builtIn: "a Copilot-hosted automation (Node.js)",
+    installMethod: `Copilot-hosted automation, connected with ${name} sign-in`,
     route: "api",
     found: ["Bills you owe, through the API", "Vendors and their contact details", "Webhooks when records change", "Custom fields on records"],
     access: [
       { label: "Read bills and vendors" },
       { label: "Update bill status" },
-      { label: "Send payments through BILL", movesMoney: true },
+      { label: "Send payments through the Copilot", movesMoney: true },
     ],
     codeKind: "hosted",
     codeNote: hostedNote(name),
@@ -247,7 +247,7 @@ function discovered(name: string): Detection {
   };
 }
 
-/** Work out where and how BILL payments can run in any software. */
+/** Work out where and how Payment Automation Copilot payments can run in any software. */
 export function discover(input: string): Detection {
   const name = input.trim().replace(/\s+/g, " ");
   const profile = PROFILES[name] ?? PROFILES[ALIASES[name.toLowerCase()] ?? ""];
@@ -266,19 +266,19 @@ export const CONNECT_LINES = (p: Platform) => {
 export const THINKING_LINES = (s: Setup) => [
   "Reading your goal…",
   `Finding approved bills in ${s.platform}…`,
-  "Checking BILL payment options…",
+  "Checking Payment Automation Copilot payment options…",
   "Marking which steps move money…",
   "Writing the plan…",
 ];
 
 export const PLAN = (s: Setup, d: Detection): PlanStep[] => {
-  const where = d.route === "native" ? `In ${s.platform}` : d.route === "repo" ? "In your app" : "In BILL";
+  const where = d.route === "native" ? `In ${s.platform}` : d.route === "repo" ? "In your app" : "In the Copilot";
   return [
-    { title: "Connect securely to BILL", description: d.route === "native" ? `Credentials are stored by your ${s.platform} admin, never in code.` : "Credentials are kept in a secrets vault, never in code.", where, movesMoney: false },
+    { title: "Connect securely to the Copilot", description: d.route === "native" ? `Credentials are stored by your ${s.platform} admin, never in code.` : "Credentials are kept in a secrets vault, never in code.", where, movesMoney: false },
     { title: "Find approved, unpaid bills due by Friday", description: `Only bills that are approved, unpaid and due on or before ${formatDay(nextFriday())}.`, where, movesMoney: false },
     { title: "Re-check each bill's approval right before paying", description: "Approvals can be withdrawn between the run starting and the payment going out.", where, movesMoney: false },
-    { title: "Send each payment through BILL, exactly once", description: "Even if the run is retried after a timeout, each bill is paid only once.", where: "BILL payment rails", movesMoney: true },
-    { title: "Listen for payment updates from BILL", description: "Cleared, returned and failed updates arrive automatically and are checked for authenticity.", where, movesMoney: false },
+    { title: "Send each payment through the Copilot, exactly once", description: "Even if the run is retried after a timeout, each bill is paid only once.", where: "Payment Automation Copilot payment rails", movesMoney: true },
+    { title: "Listen for payment updates from the Copilot", description: "Cleared, returned and failed updates arrive automatically and are checked for authenticity.", where, movesMoney: false },
     { title: `Mark bills paid ${d.route === "repo" ? "in your app" : `in ${s.platform}`} only when the payment clears`, description: `${s.platform} is updated when the money arrives, not when the payment is created.`, where: d.route === "repo" ? "In your app" : `In ${s.platform}`, movesMoney: false },
   ];
 };
@@ -380,8 +380,8 @@ export const CHECKS: Check[] = [
       pass: "Vendors with bank changes in the last 7 days are held for review.",
     },
   },
-  { id: "signature", label: "Webhook signatures are verified", firstRun: "pass", reason: { fail: "", warn: "", pass: "Only genuine BILL updates are accepted; each one is signature-checked." } },
-  { id: "backoff", label: "Retries use backoff", firstRun: "pass", reason: { fail: "", warn: "", pass: "If BILL is busy, the run waits longer between each retry." } },
+  { id: "signature", label: "Webhook signatures are verified", firstRun: "pass", reason: { fail: "", warn: "", pass: "Only genuine Payment Automation Copilot updates are accepted; each one is signature-checked." } },
+  { id: "backoff", label: "Retries use backoff", firstRun: "pass", reason: { fail: "", warn: "", pass: "If Payment Automation Copilot is busy, the run waits longer between each retry." } },
   { id: "secrets", label: "No secrets in code", firstRun: "pass", reason: { fail: "", warn: "", pass: "Credentials stay in the platform secrets vault, not in code." } },
   { id: "audit", label: "Every payment action is logged for audit", firstRun: "pass", reason: { fail: "", warn: "", pass: "Creates, holds, skips and webhooks write a structured audit log." } },
 ];

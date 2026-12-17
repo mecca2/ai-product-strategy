@@ -12,7 +12,7 @@
 | **Domain Context** | Does usage in one area improve quality in adjacent areas? | Siloed | Cross-domain transfer | 2/5 |
 | **Network** | Does each new user / team make the product better for everyone? | Isolated | Strong network effects | 4/5 |
 
-> Scored from the prototype design and a PM's outside-in view. "Today" means what the Copilot captures at pilot launch, not what BILL's platform already does.
+> Scored from the prototype design and a PM's outside-in view. "Today" means what the Copilot captures at pilot launch, not what our platform already does.
 
 ### Correction Loop - 3/5
 **What you capture today:** Every failed payment scenario and the fix the user applies (one-time payment ID, reopen the bill on a return, hold after a vendor bank change, re-check approval before paying), stored as a structured record tied to the scenario that caught it. After launch, real payment outcomes (returns, duplicates, failed bank verifications) show whether the safety review was right.
@@ -27,11 +27,11 @@
 **How it compounds:** The potential is real, because the same failures recur across workflows: a returned payment, a stale approval or a changed bank account looks alike whether money is going out or coming in. That transfer isn't built, so today each new workflow or software starts close to zero.
 
 ### Network Loop - 4/5
-**What you capture today:** Anonymized fixes from every integration feed BILL's shared scenario library, with how often each fix is needed across the network (for example, a one-time payment ID is needed in about 9 of 10 builds). BILL also sees payment outcomes across its whole network of businesses and vendors (returns, bank-detail changes, fraud patterns), which no coding tool or AI lab sees.
+**What you capture today:** Anonymized fixes from every integration feed our shared scenario library, with how often each fix is needed across the network (for example, a one-time payment ID is needed in about 9 of 10 builds). Payment Automation Copilot also sees payment outcomes across its whole network of businesses and vendors (returns, bank-detail changes, fraud patterns), which no coding tool or AI lab sees.
 **How it compounds:** Each new integration adds scenarios and outcome data, so the next company's review catches more before launch, and a vendor bank change flagged for one customer can protect every customer paying that vendor. Not a 5: integration volume is small next to consumer scale, and the effect only holds if production access runs through the review so the data keeps flowing.
 
 **Total Flywheel Score: 12/20**
-**Weakest Loop:** Domain Context (2/5). Each new workflow (getting paid, vendor sync) or new software starts nearly from scratch, which is exactly where a vertical competitor like Ramp or a unified API like Unified.to can match BILL by covering one workflow well.
+**Weakest Loop:** Domain Context (2/5). Each new workflow (getting paid, vendor sync) or new software starts nearly from scratch, which is exactly where a vertical competitor like Ramp or a unified API like Unified.to can match Payment Automation Copilot by covering one workflow well.
 **Fix for weakest loop:** Tag every scenario, fix and post-launch incident by failure type (duplicate payment, returned payment, stale approval, vendor bank change, out-of-order status), not by workflow. A new getting-paid or vendor-sync build then starts with every relevant scenario already learned from bill pay, and a fix learned in one connected software is offered for the others. Measure it as the share of scenarios in a new workflow's first build that came from another workflow, with a target of 50% or more by the end of the pilot.
 
 ---
@@ -55,12 +55,12 @@
 
 ### 3. Adjacent Expansion
 **Attacker:** Workato, Zapier and Unified.to
-**Vector:** A ready-made "weekly payment run" template that calls BILL's API and skips our review.
+**Vector:** A ready-made "weekly payment run" template that calls our API and skips our review.
 **Time-to-threat:** 3-6 months
 **% of value at risk:** ~25%. They take simple automations. They don't see payment results, so they can't learn what breaks.
 **Distribution advantage:** Already connected to the customer's ERP and approved by IT.
 
-**What decides all three:** whether BILL requires the safety review before going live. If it does, every attacker has to go through us.
+**What decides all three:** whether we require the safety review before going live. If it does, every attacker has to go through us.
 
 ---
 
