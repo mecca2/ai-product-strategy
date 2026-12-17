@@ -12,7 +12,7 @@
 | **Domain Context** | Does usage in one area improve quality in adjacent areas? | Siloed | Cross-domain transfer | 2/5 |
 | **Network** | Does each new user / team make the product better for everyone? | Isolated | Strong network effects | 4/5 |
 
-> Scored from the prototype design and a PM's outside-in view. "Today" means what the Copilot captures at pilot launch, not what our platform already does.
+> Scored from the prototype design and a PM's outside-in view. "Today" means what the Copilot captures at pilot launch, not what our platform already does. **These are design scores.** Nothing is live yet, so no loop has been observed compounding.
 
 ### Correction Loop - 3/5
 **What you capture today:** Every failed payment scenario and the fix the user applies (one-time payment ID, reopen the bill on a return, hold after a vendor bank change, re-check approval before paying), stored as a structured record tied to the scenario that caught it. After launch, real payment outcomes (returns, duplicates, failed bank verifications) show whether the safety review was right.
@@ -60,7 +60,18 @@
 **% of value at risk:** ~25%. They take simple automations. They don't see payment results, so they can't learn what breaks.
 **Distribution advantage:** Already connected to the customer's ERP and approved by IT.
 
-**What decides all three:** whether we require the safety review before going live. If it does, every attacker has to go through us.
+**What decides all three:** whether we require the safety review before going live. If it does, and it also covers integrations built through aggregators, every attacker that uses our rails has to go through us. Two gaps remain:
+- **Aggregators:** if Unified.to or Zapier can use its own production access for all its customers, those customers never meet the review. The proposed policy in [`diagnostic.md`](../01-the-bet/diagnostic.md) closes this.
+- **Ramp:** it runs its own rails, so the review doesn't slow it down at all.
+
+### One company, three roles: Anthropic
+| Role | What we depend on | Response |
+|------|-------------------|----------|
+| Supplier | Frontier model for code planning and incident root cause | Route through OpenRouter and prove a backup model with the eval harness |
+| Channel | Claude Code is where many developers will meet our MCP tools | Support Cursor and the portal equally; track the share of builds from each |
+| Competitor | Claude Code can write payment code without us | Compete on test evidence, production access and payment outcomes, not code |
+
+OpenRouter only reduces the supplier risk.
 
 ---
 
