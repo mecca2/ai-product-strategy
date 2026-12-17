@@ -11,7 +11,7 @@
 | Input | Failed sandbox tests, fixes developers apply, edit or reject, and live payment incidents the review missed |
 | Output | New golden rows and test scenarios, fixes pre-applied on the next build for that company, tuned prompts and confidence thresholds |
 | Compounds? | Y |
-| Status | active |
+| Status | designed, not yet live |
 | Why | Every correction has an owned path to the golden set through the HITL review. Caveat: in Claude Code and Cursor we only see our tool calls, so edits developers make afterward are lost. |
 
 ### Loop 2: Cross-Domain Transfer
@@ -31,7 +31,7 @@
 | Input | Anonymized fixes from every integration, and payment outcomes across our network: returns, failed bank verifications, vendor bank changes, fraud patterns |
 | Output | A shared scenario library ranked by how often each fix is needed, and a bad bank change flagged once protects every customer paying that vendor |
 | Compounds? | Y |
-| Status | active |
+| Status | designed, not yet live |
 | Why | Each new integration makes the next company's review catch more. Caveat: volume is small, and the data only keeps flowing if production access runs through the review. |
 
 ### Live diagnostic
@@ -39,14 +39,14 @@
 | Metric | Value |
 |--------|-------|
 | Loops mapped | 3 |
-| Loops that actually compound | 2 (Loops 1 and 3) |
-| Active / Broken / Missing | 2 / 1 / 0 |
-| System health | **Moderate.** The two loops that compound are tied to real payments, but Loop 2 is broken, so every new workflow starts over. |
+| Loops designed to compound | 2 (Loops 1 and 3); none observed yet |
+| Designed / Broken / Missing | 2 / 1 / 0 |
+| System health | **Moderate, on paper.** The two compounding loops are designed around real payments, but nothing is live. Loop 2 is broken, so every new workflow starts over. |
 
 ### The Freeze Test
 *Freeze your model for 3 months, about one frontier cycle. Do you still win?*
 
-**Yes, and mostly for the right reason.** The advantage doesn't come from the model. Pass/fail comes from the sandbox and the safety checklist, and those keep getting better with a frozen model because every integration adds tests and every live payment adds outcomes. The risk is policy, not the model: if we don't require the review for production access, the data stops flowing and a better frontier model closes the gap.
+**Yes, if the review is required and the loops work as designed.** The advantage doesn't come from the model. Pass/fail comes from the sandbox and the safety checklist, and those keep getting better with a frozen model because every integration adds tests and every live payment adds outcomes. The risk is policy, not the model: if we don't require the review for production access, the data stops flowing and a better frontier model closes the gap.
 
 **Real moat to name:** (1) our payment rails and production access, (2) a sandbox and scenario library built from real payment failures, (3) our network view of returns, bank changes and fraud across businesses and vendors, (4) a versioned golden set that proves an integration is safe to the customer's controller or auditor. Items 2 to 4 only hold if production access runs through the review.
 
@@ -90,7 +90,7 @@ Sandbox test results show which fixes developers need. Payments engineers review
 | Write the plan and code in the sandbox | 🟢 auto |
 | Apply a fix in the sandbox | 🟢 auto |
 | Sort live monitoring alerts and notify AP | 🟢 auto |
-| Grant production access | 🟡 human approval (developer requests it, every safety check must pass) |
+| Grant production access | 🟡 human approval (every automatic check must pass first, then a payments engineer approves within one business day) |
 | Deploy a fix to a live integration | 🟡 human approval (on-call payments engineer) |
 | Send a payment or change vendor bank details | 🔴 never auto |
 | Override a failed safety check | 🔴 never auto |
@@ -118,12 +118,32 @@ Sandbox test results show which fixes developers need. Payments engineers review
 **Regulatory exposure (EU AI Act / other):**
 - **Regimes:** EU AI Act, GDPR and CCPA (vendor and payee details), NACHA rules for ACH payments, SOC 2.
 - **Risk tier:** limited. The Copilot doesn't make credit or eligibility decisions about people, but users talk to it in chat, so it must be clear they're working with AI.
-- **Controls in place:** sandbox data only in prompts, bank numbers masked · no training on customer data, zero-retention terms with model providers · the model never decides pass/fail, rule-based checks do · credentials stay in a secrets vault, never in prompts or code · every payment action logged for audit · DPIA on file.
+- **Controls:** every control starts as unverified. Change it to live or planned only when the owner confirms it and links evidence.
+
+| Control | Status | Owner | Evidence |
+|---------|--------|-------|----------|
+| Only sandbox data in prompts, bank numbers masked | Unverified | _To be named_ | |
+| No training on customer data | Unverified | _To be named_ | |
+| Zero-retention terms with model providers | Unverified | _To be named_ | |
+| Rule-based checks decide pass/fail, never the model | Unverified | _To be named_ | |
+| Credentials in a secrets vault, never in prompts or code | Unverified | _To be named_ | |
+| Every payment action logged for audit | Unverified | _To be named_ | |
+| DPIA on file | Unverified | _To be named_ | |
+
+### What breaks at 10x
+Human review breaks first. Every launch and live fix needs a person, and reviewers work weekdays 8 to 6 ET.
+
+| Trigger | Response |
+|---------|----------|
+| Approval wait passes one business day for a week | Add a reviewer, or pause new pilot signups |
+| Review takes more than 30 minutes per integration per month | Find the top reason and automate it. At $99, 30 minutes uses up nearly all the profit. |
+| A type of simple integration has 50 approvals in a row with no changes and no incidents | Ask risk to consider sampling that type instead of reviewing every one |
+| Live incidents outside business hours | PagerDuty, with the integration's payments paused until a person looks |
 
 ## Agent Topology
 - **Builder agent:** can plan and write code in the sandbox. Can't touch production or real credentials. Approval: the developer.
 - **Test agent:** can run sandbox scenarios and propose fixes. Can't mark a test as passed (the rule-based checks do). Approval: the safety checklist.
-- **Launch Plan agent:** can draft the Launch Plan. Can't grant production access. Approval: the developer, after every check passes.
+- **Launch Plan agent:** can draft the Launch Plan. Can't grant production access. Approval: the developer approves the plan. A payments engineer grants production access after every check passes.
 - **Monitoring agent:** can sort live alerts, open incidents and propose fixes. Can't deploy code or send payments. Approval: on-call payments engineer.
 
 ## Shadow AI Audit
@@ -144,7 +164,9 @@ Sandbox test results show which fixes developers need. Payments engineers review
 **Pattern assessment**
 - Workarounds found: 8
 - Build candidates: 5 · Partner candidates: 2 · Ignore: 1
-- Adjacent spend: ~$540/mo per customer
+- Adjacent spend: up to ~$460/mo per customer, or ~$160 without invoice OCR, which we chose to ignore. The table adds up to $540, but five rows are probably the same $20 ChatGPT subscription.
+- Build items replace only about $20/mo of that spend, so this audit isn't evidence that customers will pay $99.
+- **Evidence still needed:** number of users behind each row, dates and quotes.
 - Dominant signal: trust + workflow. Users don't trust AI payment code on its own, so they check it somewhere else, and they want it to run where they already work.
 
 **Action plan**
@@ -153,5 +175,5 @@ Sandbox test results show which fixes developers need. Payments engineers review
 - **Ignore + monitor:** (7) invoice OCR is a different job and plenty of tools do it well. Re-evaluate if bad invoice data starts showing up as a top cause of failed payments.
 
 **Roadmap brief**
-Audit: 8 workarounds · 5 build · 2 partner · 1 ignore · adjacent spend ~$540/mo · dominant signal: trust.
+Audit: 8 workarounds · 5 build · 2 partner · 1 ignore · adjacent spend up to ~$460/mo (~$160 without OCR) · dominant signal: trust.
 Users already use AI around us, but they double-check it in ChatGPT because they don't trust it with money. The fix is to show proof (test results, explanations, bank change flags) inside the product, and to meet developers in Claude Code, Cursor and Zapier with the safety review as the required step.

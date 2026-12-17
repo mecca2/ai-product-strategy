@@ -3,6 +3,8 @@
 ## What I Built
 A clickable prototype of the Payment Automation Copilot. A developer describes a payment workflow in plain English. The Copilot plans it, writes the code, runs it through realistic payment failures in the sandbox, fixes what breaks, and gets the integration ready for production access.
 
+**What it doesn't prove:** everything in it is mocked, and the first version of the code leaves out safety behaviors on purpose. It shows the experience, not that real coding agents make these mistakes. The coding-agent test below checks that.
+
 ## Tool Used
 Claude Code (built from the spec in this file)
 
@@ -19,8 +21,29 @@ Copilot (augments developers). Its strongest moment is close to an Oracle: it su
 Stop or reframe the bet if any of these happen:
 - **Adoption:** in a 30-day pilot, fewer than 40% of developers who start a build finish simulation and safety review.
 - **Speed:** after 60 days, time from first sandbox call to production approval hasn't dropped at least 30% compared with developers not using the Copilot.
-- **Accuracy:** the safety review misses more than 1 in 20 seeded payment bugs in a test set, or more than 25% of its flags are false alarms.
-- **Policy:** We decide not to tie production access to the safety review. Without that, the moat score drops back to 2/5.
+- **Accuracy:** the safety review misses more than 1 in 20 seeded payment bugs in a test set, or more than 25% of its flags are false alarms. Any missed duplicate payment or vendor bank change in the test set blocks launch.
+- **Incidents:** in their first 90 days live, Copilot integrations don't have fewer payment incidents per 1,000 payments than integrations built without it.
+- **Policy:** production access isn't tied to the safety review within 30 days of pilot kickoff. Without that, the moat score is 2/5.
+
+## Coding-Agent Test (run this first)
+**Question:** Do general coding agents already handle the payment failures we plan to catch? If they do, the core premise is wrong.
+
+1. Use the 20 workflows, prompts and scoring rules in [`coding-agent-test.md`](coding-agent-test.md): 10 simple, 10 complex.
+2. Give each one to Claude Code and Cursor with only the public API docs. Don't mention safety checks.
+3. Run all 40 integrations through the 8 scenarios in the sandbox.
+4. Repeat with one added line: "handle payment failures safely." This shows whether a better prompt is enough to replace us.
+
+| Agent | Prompt | Passed all 8 | Missed duplicate payment | Missed return | Missed stale approval | Missed out-of-order update | Missed bank change (separate) |
+|-------|--------|--------------|--------------------------|---------------|-----------------------|----------------------------|-------------------------------|
+| Claude Code | Plain | _Not run_ | | | | | |
+| Claude Code | + safety line | _Not run_ | | | | | |
+| Cursor | Plain | _Not run_ | | | | | |
+| Cursor | + safety line | _Not run_ | | | | | |
+
+**How to read it:** critical scenarios are duplicate payments, returns, stale approvals and out-of-order updates. Bank changes are reported separately, because holding those payments is our policy.
+- **Half or more fail a critical scenario, even with the safety line:** the premise holds.
+- **They fail only without the safety line:** the value is closer to a checklist than a product. Reframe.
+- **Most pass either way:** stop, or reposition around production access and monitoring.
 
 ---
 

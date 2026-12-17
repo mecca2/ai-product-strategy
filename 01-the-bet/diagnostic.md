@@ -12,7 +12,7 @@
 > Draft, scored from a PM's outside-in view using public information only; correct anything that doesn't match internal data.
 > Convention (from the M1 slide): 1 = pain · 5 = strong, on all three axes. A low Platform Exposure score means *highly exposed*.
 
-### Contextual Moat — 4/5
+### Contextual Moat — 4/5 if the review is required, 2/5 today
 *Workflow depth × switching cost. Would users leave in a weekend if a competitor showed up?*
 
 **Score rationale:** When code moves real money, a bug means a duplicate payment or an unpaid vendor, so developers lean toward the tool from the company that runs the payment rails rather than a generic coding agent. The Copilot sits on the critical path to go-live: payment simulation and safety review lead straight to production access, and after launch it keeps watching integration health (failed payments, webhook errors). That depth can't be copied from outside, because it needs our sandbox, payment rules and production keys. Not a 5: this only holds if we tie production access to the safety review. If the review is optional, developers skip it; if it's slow, it becomes friction.
@@ -41,6 +41,30 @@
 
 ## Top Vulnerability
 The moat rests on a policy decision that hasn't been made yet: tying production access to the Copilot's safety review. If the review is optional, developers skip it; if it's mandatory but slow, they route around it through unified APIs.
+
+## Production Access Policy (proposed, not approved)
+
+> This is the decision the moat depends on. Until it's approved, score Contextual Moat at 2/5.
+
+| Question | Proposed answer |
+|----------|-----------------|
+| Who must pass the review? | Every integration that moves money in production, whether or not the Copilot built it |
+| What about aggregators (Unified.to, Zapier, Workato)? | The same rule applies to each customer integration they run. An aggregator's own production access doesn't cover its customers. **To confirm:** can we identify each customer integration behind an aggregator's credentials? |
+| Who grants access? | Every automatic check must pass, then a person approves |
+| How long can it take? | One business day at most. If we miss that often, developers will route around us. |
+| Who is liable if an approved integration pays twice? | **Open, for legal.** Options: (a) the developer stays liable and the review is advisory; (b) we cover losses up to a cap when a required check missed the bug; (c) a paid guarantee tier |
+| Who decides, and by when? | Product, risk and legal, within 30 days of pilot kickoff. Owner: _to be named_ |
+
+## Untested Assumptions
+
+| # | Assumption | Test | Pass mark | Owner | Deadline | Result |
+|---|------------|------|-----------|-------|----------|--------|
+| 1 | General coding agents miss payment failures | Coding-agent test (see `prototype.md`) | At least 50% of agent-built integrations fail one or more critical scenarios | Copilot PM | Week 1 | _Not run_ |
+| 2 | Developers will accept a required review | 10 interviews with developers who recently launched a payment integration, then the pilot | At least 7 of 10 would accept it at one business day; 40% pilot completion | Copilot PM | Week 4 (interviews) | _Not run_ |
+| 3 | Customers will pay $99 a month plus usage | Price test with pilot customers | At least 5 of 10 commit in writing | Copilot PM | End of pilot | _Not run_ |
+| 4 | The review reduces live payment incidents | Compare the first 90 days with integrations that skipped the Copilot | Lower incident rate per 1,000 payments | Payments engineering lead | 90 days after first launches | _Not run_ |
+
+Pass marks are proposals. Agree on them before running the tests.
 
 ## Confidence Level
 **M**: much stronger than a portal-only Copilot, but it depends on that policy decision and on the reviews being accurate enough that we trust them with real money.
