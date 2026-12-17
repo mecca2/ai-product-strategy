@@ -1,10 +1,6 @@
-/** Any software the customer uses. A few are pre-profiled; anything else is discovered. */
+/** Any software the customer uses. Some have a certified connector; anything else gets the widget. */
 export type Platform = string;
-
-/** How the Copilot plugs Payment Automation Copilot into the software. */
-export type Route = "native" | "api" | "repo";
-export type Workflow = "Pay bills (AP)" | "Get paid (AR)" | "Sync vendors";
-export type CodeKind = "suitescript" | "hosted";
+export type Workflow = "Pay bills" | "Collect payments";
 
 export interface Setup {
   platform: Platform;
@@ -12,46 +8,34 @@ export interface Setup {
   goal: string;
 }
 
-export interface Component {
-  name: string;
-  kind: string;
-  description: string;
-  file?: string;
-  movesMoney?: boolean;
-}
+/**
+ * connector: we have a ready-made, certified connector.
+ * widget: other software. The hosted widget is added as a page, tab or link.
+ * own: software the company built or had built for it.
+ */
+export type AppKind = "connector" | "widget" | "own";
 
-/** What the Copilot learns about the connected platform. */
+/** What the Copilot learns about the connected software. */
 export interface Detection {
   platform: Platform;
+  kind: AppKind;
   account: string;
   edition: string;
-  extension: string;
-  language: string;
-  /** Short form for "built in …" sentences. */
-  builtIn: string;
-  installMethod: string;
-  route: Route;
-  /** Shown under the account: how the Copilot learned this (profile, public docs, repository). */
-  discoveredVia: string;
-  /** File name and header note for the single-file (api / repo) code. */
-  codeFileName?: string;
-  codeNote?: string;
-  goLiveLabel: string;
-  goLiveDone: string;
+  source: string;
+  /** How bills get from the software to the Copilot. */
+  billsFrom: string;
   found: string[];
   access: { label: string; movesMoney?: boolean }[];
-  codeKind: CodeKind;
-  /** Shown when the code preview is not in the platform's own language. */
-  previewNote?: string;
-  components: Component[];
-  scheduleLabel: string;
+  /** Connector only: who adds it, and the steps. */
+  guide?: { who: string; steps: string[] };
 }
 
+/** Where the payment tool lives. */
+export type Place = "inside" | "hosted";
+
 export type Status = "pass" | "warn" | "fail";
-export type FixId = "idempotency" | "returned" | "bankHold" | "approval";
-export type CheckId =
-  | "idempotent" | "approval" | "returned" | "bank"
-  | "signature" | "backoff" | "secrets" | "audit";
+export type FixId = "duplicate" | "returned" | "bankHold" | "edited" | "amount";
+export type CheckId = "duplicate" | "edited" | "returned" | "bank" | "amount" | "genuine" | "private" | "roles" | "audit";
 
 export interface PlanStep {
   title: string;
@@ -63,10 +47,18 @@ export interface PlanStep {
 export interface Scenario {
   id: number;
   title: string;
+  /** Protections and incidents are filed by problem type, so they carry over between workflows and software. */
+  failureType: string;
+  /** required: set by our payments team, can't be removed. added: chosen by the Copilot for this setup. */
+  origin: "required" | "added";
   firstRun: Status;
   explanation?: string;
   fixLabel?: string;
   fixId?: FixId;
+  /** The test that proves the protection works (confident tier). */
+  proof?: string;
+  /** Uncertain tier: what the Copilot can't confirm, and the one question it asks. */
+  unsure?: { because: string; question: string; options: { label: string; result: string; safe: boolean }[] };
 }
 
 export interface Check {
@@ -77,19 +69,11 @@ export interface Check {
   reason: Record<Status, string>;
 }
 
-export interface CodeLine {
-  text: string;
-  tags: CheckId[];
-  fix?: FixId;
-}
-
-export type CodeFiles = { name: string; lines: CodeLine[] }[];
-
-export interface DiffLine {
-  kind: "file" | "context" | "add" | "gap";
-  text: string;
-  lineNo?: number;
-}
+/** Launch: every test must pass, then the business owner approves and sets limits. */
+export type AccessState = "none" | "requested" | "approved";
+/** The first run is a small trial. The full automation starts once someone confirms it looks right. */
+export type LiveState = "off" | "trial" | "full";
+export interface Limits { perPayment: number; perWeek: number }
 
 export interface ChatMessage {
   role: "user" | "copilot";
@@ -104,18 +88,18 @@ export interface Preference {
   id: string;
   label: string;
   value: string;
-  /** Where in the flow it was learned, e.g. "Test · your fix for scenario 3". */
+  /** Where in the flow it was learned. */
   source: string;
-  /** Which build taught it (1 = first). */
+  /** Which setup taught it (1 = first). */
   build: number;
   on: boolean;
 }
 
-/** Correction loop: a fix the Copilot will apply on its own next time. */
+/** Correction loop: a protection the Copilot will turn on by itself next time. */
 export interface Correction {
   fix: FixId;
   label: string;
-  /** Share of connected integrations on the platform that needed the same fix (anonymized network signal). */
+  /** Share of connected businesses that needed the same protection (sample number). */
   networkRate: number;
   build: number;
 }
@@ -123,7 +107,7 @@ export interface Correction {
 export interface Memory {
   prefs: Preference[];
   corrections: Correction[];
-  /** Completed builds. */
+  /** Completed setups. */
   builds: number;
 }
 

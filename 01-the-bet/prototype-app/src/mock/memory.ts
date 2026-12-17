@@ -1,47 +1,45 @@
 /**
- * Mock learning layer for the two flywheel loops.
- * Preference loop: each build fills in the company's payment profile, and later builds start from it.
- * Correction loop: each fix the user applies is stored, pre-applied next time and shared,
- * anonymized, with our scenario library.
+ * Mock learning layer.
+ * Preference loop: each setup fills in the company's payment profile, and later setups start from it.
+ * Correction loop: each protection the user turns on is remembered and turned on from the start next time.
  * Deterministic, like the rest of the mock Copilot.
  */
 import type { Correction, Detection, FixId, Memory, Preference, Setup } from "../types";
-import { SCHEDULE } from "./data";
+import { OWNER, SCHEDULE } from "./data";
 
 export const EMPTY_MEMORY: Memory = { prefs: [], corrections: [], builds: 0 };
 
-/** Anonymized network size the scenario library learns from (illustrative). */
+/** Sample network size for the shared test library. */
 export const NETWORK_INTEGRATIONS = 1284;
 
-export const FIX_MEMORY: Record<FixId, { label: string; networkRate: number; pref?: Omit<Preference, "source" | "build" | "on"> }> = {
-  idempotency: { label: "Give every payment a one-time ID so a retry can never pay twice", networkRate: 0.92 },
+export const FIX_MEMORY: Record<FixId, { label: string; failureType: string; networkRate: number; pref?: Omit<Preference, "source" | "build" | "on"> }> = {
+  duplicate: { label: "Hold a bill that matches an invoice already paid or scheduled", failureType: "Duplicate payment", networkRate: 0.92 },
   returned: {
-    label: "Reopen the bill and alert AP when a payment is returned",
-    networkRate: 0.81,
-    pref: { id: "returns", label: "Returned payments", value: "Reopen the bill and notify AP the same day" },
+    label: `Reopen the bill and tell you and ${OWNER} when a payment is returned`, failureType: "Returned payment", networkRate: 0.81,
+    pref: { id: "returns", label: "Returned payments", value: `Reopen the bill, and tell you and ${OWNER} the same day` },
   },
   bankHold: {
-    label: "Hold payments to a vendor for 7 days after their bank details change",
-    networkRate: 0.67,
-    pref: { id: "bankHold", label: "Vendor bank changes", value: "Hold payments for 7 days and ask AP to confirm" },
+    label: "Hold payments for 7 days after a vendor's bank details change", failureType: "Vendor bank change", networkRate: 0.67,
+    pref: { id: "bankHold", label: "Vendor bank changes", value: "Wait 7 days, or until you confirm by phone" },
   },
-  approval: {
-    label: "Re-check each bill's approval right before paying",
-    networkRate: 0.58,
-    pref: { id: "approvalRecheck", label: "Approvals", value: "Re-check approval right before every payment" },
+  edited: {
+    label: "Ask for approval again when an approved bill changes", failureType: "Stale approval", networkRate: 0.58,
+    pref: { id: "editedBills", label: "Changed bills", value: "Need a new approval" },
   },
+  amount: { label: "Pay the amount due after credits", failureType: "Wrong amount", networkRate: 0.34 },
 };
+
+/** Depends on how each app stores its amounts, so the Copilot asks again instead of assuming. */
+export const SUGGEST_ONLY: ReadonlySet<FixId> = new Set(["amount"]);
 
 /** Preferences read from what the user connected and described. */
 export function learnFromSetup(setup: Setup, d: Detection, build: number): Preference[] {
-  const approval = d.found.find((f) => /approval/i.test(f));
-  const prefs: Preference[] = [
-    { id: "schedule", label: "Payment run", value: /friday/i.test(setup.goal) ? SCHEDULE : "Weekly, on the day AP picks", source: "Describe · your goal", build, on: true },
-    { id: "markPaid", label: "When bills count as paid", value: /clear/i.test(setup.goal) ? "Only when the payment clears" : "When the payment is sent", source: "Describe · your goal", build, on: true },
+  const on = true;
+  return [
+    { id: "schedule", label: "Payment run", value: /friday/i.test(setup.goal) ? SCHEDULE : "On each bill's due date", source: "Describe", build, on },
+    { id: "markPaid", label: "When bills count as paid", value: "Only when the payment clears", source: "Describe", build, on },
+    { id: "approvalFlow", label: "Approvals", value: "Only pay bills already approved", source: `Connect · ${d.platform}`, build, on },
   ];
-  if (approval) prefs.push({ id: "approvalFlow", label: "Approval workflow", value: "Bills must pass your AP approval workflow first", source: `Connect · ${approval.replace(/^Approval workflow\s*/i, "")} in ${d.platform}`, build, on: true });
-  prefs.push({ id: "largePayments", label: "Large payments", value: "Over $15,000 needs a second approver", source: "Connect · your past approvals", build, on: true });
-  return prefs;
 }
 
 export function correctionFor(fix: FixId, build: number): Correction {
@@ -51,7 +49,7 @@ export function correctionFor(fix: FixId, build: number): Correction {
 
 export function prefFor(fix: FixId, build: number): Preference | null {
   const p = FIX_MEMORY[fix].pref;
-  return p ? { ...p, source: `Test · your fix`, build, on: true } : null;
+  return p ? { ...p, source: "Test · a protection you turned on", build, on: true } : null;
 }
 
 /** Add without duplicating; later sources don't overwrite what the user already has. */

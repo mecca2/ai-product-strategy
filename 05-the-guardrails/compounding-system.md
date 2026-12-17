@@ -4,35 +4,35 @@
 
 **Purpose:** Map which loops learn, which just scale, and where the gap creates vulnerability.
 
-### Loop 1: Recursive Learning
+### Loop 1: Launch Learning (replaces engineer review)
 
 | Field | Entry |
 |-------|-------|
-| Input | Failed sandbox tests, fixes developers apply, edit or reject, and live payment incidents the review missed |
-| Output | New golden rows and test scenarios, fixes pre-applied on the next build for that company, tuned prompts and confidence thresholds |
+| Input | Failed tests, protections turned on, answers to the Copilot's questions, trial-run results, and live problems the tests missed |
+| Output | New required tests, protections on from the start, clearer questions, and higher or lower starting limits |
 | Compounds? | Y |
 | Status | designed, not yet live |
-| Why | Every correction has an owned path to the golden set through the HITL review. Caveat: in Claude Code and Cursor we only see our tool calls, so edits developers make afterward are lost. |
+| Why | Every launch ends in a real result: the payment cleared, came back or was wrong. Caveat: there's no data on day one, and some problems take weeks to show up. |
 
-### Loop 2: Cross-Domain Transfer
+### Loop 2: App Knowledge
 
 | Field | Entry |
 |-------|-------|
-| Input | Tests and fixes learned in AP pay, and fixes learned on one ERP (e.g. NetSuite) |
-| Output | Starting tests for getting paid and vendor sync, and suggested fixes for other ERPs |
+| Input | Each app's fields, approval settings, places to add the widget, and changes over time |
+| Output | Faster setup on apps we've seen, and an early warning to everyone on an app when it changes |
 | Compounds? | N |
 | Status | broken |
-| Why | Everything is organized by workflow, so a returned payment learned in AP payment isn't reused when a developer builds getting paid. Each new workflow or ERP starts close to zero. |
+| Why | Knowledge is kept per customer, not per app, so each new customer starts close to zero. Problems are also filed by workflow, so what we learn paying bills won't help with collecting payments. |
 
 ### Loop 3: Network Intelligence
 
 | Field | Entry |
 |-------|-------|
-| Input | Anonymized fixes from every integration, and payment outcomes across our network: returns, failed bank verifications, vendor bank changes, fraud patterns |
-| Output | A shared scenario library ranked by how often each fix is needed, and a bad bank change flagged once protects every customer paying that vendor |
+| Input | Payment outcomes across our network: returns, failed bank checks, vendor bank changes, fraud patterns |
+| Output | A shared list of problems ranked by how often they happen, and a suspicious bank change flagged once for every customer paying that vendor |
 | Compounds? | Y |
 | Status | designed, not yet live |
-| Why | Each new integration makes the next company's review catch more. Caveat: volume is small, and the data only keeps flowing if production access runs through the review. |
+| Why | Each business makes the next one safer. Caveat: volume is small at first. |
 
 ### Live diagnostic
 
@@ -41,139 +41,170 @@
 | Loops mapped | 3 |
 | Loops designed to compound | 2 (Loops 1 and 3); none observed yet |
 | Designed / Broken / Missing | 2 / 1 / 0 |
-| System health | **Moderate, on paper.** The two compounding loops are designed around real payments, but nothing is live. Loop 2 is broken, so every new workflow starts over. |
+| System health | **Moderate, on paper.** Nothing is live. Loop 2 matters most for speed, because SMBs use so many different apps. |
+
+### How the Copilot Launches Without an Engineer
+
+**The AI never approves its own work.** It suggests and explains. Fixed tests decide what's safe, the owner decides whether to launch, and real results decide how much freedom it gets.
+
+1. **Ready-made parts.** It only uses components and connectors we've already tested. It can't write new ones.
+2. **Required tests.** Every one must pass.
+3. **Owner approval and limits.** Someone other than the person who set it up.
+4. **Trial run.** A few small bills go first. The user confirms they arrived.
+5. **Results come back.** Each outcome updates the tests, questions and limits.
+6. **If unsure, stop.** It stays in test mode, or pauses only the affected payments.
+
+**Freedom is earned by results, per app and setup type:**
+
+| Level | When it applies | What's allowed |
+|-------|-----------------|----------------|
+| **1. New** | Any app or setup type with fewer than 50 clean launches | Trial run of 2 small bills, then up to $25,000 per payment. We check every launch afterward. |
+| **2. Proven** | 50 clean launches in a row | Owner picks any limit. We check 1 in 10 launches afterward. |
+| **3. Trusted** | 500 launches with no duplicate or misdirected payments | Owner can skip the trial run. We check 1 in 50. |
+
+- **It can drop back by itself.** One duplicate or misdirected payment returns that app and setup type to Level 1.
+- **Checks happen after launch,** by our risk team, so they never hold a customer up.
+- **The loop can only add tests.** Removing one takes a person from our payments team.
+- The numbers are starting proposals for risk to agree on. 50 clean launches supports a problem rate under about 6%, and 500 supports under about 0.6%.
 
 ### The Freeze Test
 *Freeze your model for 3 months, about one frontier cycle. Do you still win?*
 
-**Yes, if the review is required and the loops work as designed.** The advantage doesn't come from the model. Pass/fail comes from the sandbox and the safety checklist, and those keep getting better with a frozen model because every integration adds tests and every live payment adds outcomes. The risk is policy, not the model: if we don't require the review for production access, the data stops flowing and a better frontier model closes the gap.
+**Yes, if the loops work as designed.** The advantage isn't the model. The tests, app knowledge and payment outcomes keep improving with a frozen model. The risk is that simple setup gets copied before we have enough app knowledge and payment history to be clearly better.
 
-**Real moat to name:** (1) our payment rails and production access, (2) a sandbox and scenario library built from real payment failures, (3) our network view of returns, bank changes and fraud across businesses and vendors, (4) a versioned golden set that proves an integration is safe to the customer's controller or auditor. Items 2 to 4 only hold if production access runs through the review.
+**Real moat to name:** (1) our payment network, (2) tested connectors and a record of how each app changes, (3) our view of returns, bank changes and fraud across businesses, (4) being inside the software people use every day, with their limits and history in place.
 
 ## Broken loop
 
-**Broken loop identified by partner:** Loop 2, Cross-Domain Transfer. Tests and fixes are filed by workflow, so what we learn in bill pay doesn't carry into getting paid, vendor sync or a new ERP. This is the gap a competitor attacks first, because they only need to cover one workflow well.
+**Broken loop:** Loop 2, App Knowledge. Your partner found the original version of this gap: what's learned in bill pay doesn't carry over to other workflows or ERPs. With SMBs, the number of different apps makes it bigger.
 
 **Fix plan (what changes Monday morning):**
-1. Tag every test, fix and incident by failure type (duplicate payment, returned payment, stale approval, bank change, out-of-order webhook) instead of by workflow.
-2. Keep one shared scenario library keyed by failure type that bill pay, getting paid and vendor sync all pull from.
-3. When a new workflow or ERP build starts, load every matching scenario from the library automatically.
-4. A fix learned on one ERP is offered as a suggested fix on the others, and only becomes a golden row once it passes in the sandbox.
-5. Owner: the Copilot PM plus one payments engineer, with a weekly 30-minute review.
-6. Success measures, reviewed monthly: share of a new workflow's first tests that came from another workflow (target 50%), bugs caught on the first build of a new workflow, and repeat-failure rate.
+1. Keep one shared record per app: fields, approval settings, where to add the widget, and known changes.
+2. File every problem by type (duplicate, returned, changed bill, bank change, wrong amount), not by workflow.
+3. When someone connects an app we've seen, fill in what we know and ask them to confirm.
+4. When an app changes for one customer, check everyone else on it before their next run.
+5. Treat knowledge from a different app as a question to ask, never as a fact.
+6. Owner: the Copilot PM plus one connector lead, with a weekly 30-minute review.
+7. Success measures, reviewed monthly: share of setup answers already known for a repeat app (target 70%), time from an app change to every affected customer being fixed, and repeat-problem rate.
 
 ## Context Connectivity
 
 **How does knowledge flow across teams and domains?**
-Sandbox test results show which fixes developers need. Payments engineers review low-confidence and failed cases and turn corrections into golden rows. Live monitoring catches returns and webhook errors after launch. Our payment ops and risk teams see returns, bank changes and fraud across the network. Flow is strongest from sandbox tests to the golden set, and weakest from our payment operations back to the Copilot.
+Tests show which protections businesses need. Trial runs and live payments show whether setups were right. Monitoring catches returns and app changes. Flow is strongest from tests to protections, and weakest from support and payment operations back to the Copilot.
 
 **Where does it silo?**
-- Our payment ops and fraud data (returns, bank changes) sit in risk systems and don't reach the scenario library.
-- Developer support tickets stay in the support tool and aren't linked to specific Copilot suggestions.
-- Bill pay and getting paid keep separate tests, so a fix in one never reaches the other (Loop 2 is broken).
-- In Claude Code and Cursor we only see our tool calls, not the code developers change afterward.
-- Returns arrive days after a payment and aren't always traced back to the integration or fix that caused them.
-- Payments API changes don't automatically update the golden set, so tests can lag the API.
+- Our payment ops and fraud data (returns, bank changes) sit in risk systems and don't reach the Copilot's tests.
+- Support tickets aren't linked to the setup step that caused them. That matters more now, because support cost decides whether the price works.
+- App changes are found customer by customer.
+- Returns arrive days after a payment and aren't always traced back to the setup.
+- With custom software, we only see the bill list and the widget, not what changes inside the app.
 
 ## Governance Policy
 
 **Policy for:** Payment Automation Copilot v1 (pilot)
 
 **Scope:**
-- **Covers:** every AI feature in the Copilot: planning and writing integration code, payment test scenarios and fixes, Copilot chat, the Launch Plan, live monitoring alerts and incident root cause, and the Copilot's tools when called from Claude Code or Cursor.
-- **Excludes:** the payment rails themselves (covered by the payments compliance and risk policy), and the developer's own AI tools in their editor.
+- **Covers:** every AI feature in the Copilot: planning, setup suggestions, widget instructions, test explanations, chat, the launch summary, monitoring and app-change help.
+- **Excludes:** the payment network itself (covered by the payments compliance and risk policy), and the customer's own software.
 
 **Autonomy boundaries:**
 
 | Decision | Level |
 |----------|-------|
-| Write the plan and code in the sandbox | 🟢 auto |
-| Apply a fix in the sandbox | 🟢 auto |
-| Sort live monitoring alerts and notify AP | 🟢 auto |
-| Grant production access | 🟡 human approval (every automatic check must pass first, then a payments engineer approves within one business day) |
-| Deploy a fix to a live integration | 🟡 human approval (on-call payments engineer) |
-| Send a payment or change vendor bank details | 🔴 never auto |
-| Override a failed safety check | 🔴 never auto |
+| Write the plan and suggest settings | 🟢 auto |
+| Run tests and explain the results | 🟢 auto |
+| Pause payments when something looks wrong | 🟢 auto |
+| Launch, within the level's limits | 🟡 owner approval, after every required test passes |
+| Restart after an app change | 🟡 the user answers, then every test passes again. No new approval if who, how much and when stay the same. |
+| Change who gets paid, how much or when | 🟡 owner approval |
+| Raise its own level or limits | 🔴 never by the AI. Set by fixed rules and risk. |
+| Change vendor bank details, or release a held bank change | 🔴 never auto |
+| Override a failed test | 🔴 never, by anyone |
 
 **Escalation triggers:**
-1. Confidence < 50% on a fix or incident root cause.
-2. Any safety check fails when production access is requested.
+1. Confidence < 50% on a setup question or a live problem.
+2. A required test still fails after the user has turned on every suggested protection.
 3. A vendor's bank details changed in the last 7 days.
 4. Payment data (bill memo, vendor name) contains text that reads like an instruction.
-5. Anyone asks to skip or weaken a safety check.
-6. Live returns or webhook errors run above 2x the 7-day average.
-7. The developer asks for a human.
+5. Anyone asks to skip a check or approve their own setup.
+6. Returns or failed payments run above 2x the 7-day average.
+7. A connected app changes something the setup relies on.
+8. The user asks for a person.
 
-
+Triggers 3 to 5 and 7 go to the user or owner. The others can go to our payment support team.
 
 **Audit cadence:**
 
 | Cadence | What we review | Owner |
 |---------|----------------|-------|
-| Continuous | Latency, error rates and live payment incidents | On-call payments engineer |
-| Weekly | Eval vs. golden set + seeded bugs, hallucination rate | Copilot PM |
-| Monthly | Drift trend, rejected fixes, new golden rows, model and routing choices | Eval lead |
-| Quarterly | Access logs, data handling and the escalation log | Head of risk and compliance |
+| Continuous | Payment problems, app changes and errors | On-call payment support |
+| Weekly | Tests vs. golden set + seeded problems, hallucination rate, unaided setup rate | Copilot PM |
+| Monthly | Launch samples, drift, level changes, new required tests | Risk |
+| Quarterly | Access logs, data handling, limits and the escalation log | Head of risk and compliance |
 
 **Regulatory exposure (EU AI Act / other):**
-- **Regimes:** EU AI Act, GDPR and CCPA (vendor and payee details), NACHA rules for ACH payments, SOC 2.
+- **Regimes:** EU AI Act, GDPR and CCPA (vendor and payee details), NACHA rules for ACH payments, SOC 2. Ask legal whether money transmission rules apply to hosting payments inside other companies' software.
 - **Risk tier:** limited. The Copilot doesn't make credit or eligibility decisions about people, but users talk to it in chat, so it must be clear they're working with AI.
 - **Controls:** every control starts as unverified. Change it to live or planned only when the owner confirms it and links evidence.
 
 | Control | Status | Owner | Evidence |
 |---------|--------|-------|----------|
-| Only sandbox data in prompts, bank numbers masked | Unverified | _To be named_ | |
+| Bank numbers never sent to a model | Unverified | _To be named_ | |
 | No training on customer data | Unverified | _To be named_ | |
 | Zero-retention terms with model providers | Unverified | _To be named_ | |
 | Rule-based checks decide pass/fail, never the model | Unverified | _To be named_ | |
-| Credentials in a secrets vault, never in prompts or code | Unverified | _To be named_ | |
+| Credentials in a secrets vault, never in the widget or its snippet | Unverified | _To be named_ | |
+| The person who sets it up can't approve it | Unverified | _To be named_ | |
+| The widget only loads in places the customer has allowed | Unverified | _To be named_ | |
 | Every payment action logged for audit | Unverified | _To be named_ | |
 | DPIA on file | Unverified | _To be named_ | |
 
 ### What breaks at 10x
-Human review breaks first. Every launch and live fix needs a person, and reviewers work weekdays 8 to 6 ET.
+**Support and connectors break first.** Engineer review no longer limits growth, but non-technical users need help, and every app we support keeps changing.
 
 | Trigger | Response |
 |---------|----------|
-| Approval wait passes one business day for a week | Add a reviewer, or pause new pilot signups |
-| Review takes more than 30 minutes per integration per month | Find the top reason and automate it. At $99, 30 minutes uses up nearly all the profit. |
-| A type of simple integration has 50 approvals in a row with no changes and no incidents | Ask risk to consider sampling that type instead of reviewing every one |
-| Live incidents outside business hours | PagerDuty, with the integration's payments paused until a person looks |
+| Support passes 1 hour per customer per month | Find the step causing it and fix that before adding customers |
+| Fewer than 80% finish setup alone | Same |
+| One app causes more than 20% of pauses | Rebuild its connector, or move customers to the hosted page |
+| An app has fewer than 10 customers and changes often | Offer the widget instead of keeping a connector |
+| A live problem outside business hours | Payments stay paused until someone looks |
 
 ## Agent Topology
-- **Builder agent:** can plan and write code in the sandbox. Can't touch production or real credentials. Approval: the developer.
-- **Test agent:** can run sandbox scenarios and propose fixes. Can't mark a test as passed (the rule-based checks do). Approval: the safety checklist.
-- **Launch Plan agent:** can draft the Launch Plan. Can't grant production access. Approval: the developer approves the plan. A payments engineer grants production access after every check passes.
-- **Monitoring agent:** can sort live alerts, open incidents and propose fixes. Can't deploy code or send payments. Approval: on-call payments engineer.
+- **Setup agent:** can plan, suggest settings and choose ready-made parts. Can't write code or move real money. Approval: the user.
+- **Test agent:** can run tests, add new ones and explain results. Can't mark a test as passed or remove one. Approval: fixed rules.
+- **Launch agent:** can prepare the launch summary and the trial run. Can't approve a launch or raise limits. Approval: the owner.
+- **Monitoring agent:** can watch payments and apps, pause payments and ask the user questions. Can't restart payments until the tests pass, or send any itself. Approval: the user, or the owner when money terms change.
 
 ## Shadow AI Audit
 
 **Goal:** Surface at least 5 AI workarounds users have built around the product, classify the signal (workflow / trust / capability / pricing gap), then decide: build, partner, or ignore.
 
+> This audit was done when developers were the main user. Rows 1 and 2 describe developers, so they're set aside. **Repeat it with SMB staff**, and record how many people, when and what they said.
+
 | # | Workaround | Source | Signal | Frequency | $/mo | Decision |
 |---|------------|--------|--------|-----------|------|----------|
-| 1 | Paste the Copilot's payment code into ChatGPT or Claude to double-check it before going live | User interview | trust | H | $20 | build |
-| 2 | Skip the Copilot and have Claude Code or Cursor write the integration straight from the API docs | API pattern | workflow | H | $40 | partner |
-| 3 | Move approved bills from the ERP to payments with Zapier/Make, with a ChatGPT step to read each invoice | Zapier/Make | workflow | H | $100 | partner |
+| 1 | Paste the Copilot's payment code into ChatGPT or Claude to double-check it before going live | User interview | trust | H | $20 | set aside (we no longer produce code) |
+| 2 | Skip the Copilot and have Claude Code or Cursor write the integration straight from the API docs | API pattern | workflow | H | $40 | set aside (developers are secondary) |
+| 3 | Move approved bills from the ERP to payments with Zapier/Make, with a ChatGPT step to read each invoice | Zapier/Make | workflow | H | $100 | build (this is our core use) |
 | 4 | Paste failed payment and webhook logs into ChatGPT to figure out why a payment was returned | Support ticket | capability | M | $20 | build |
 | 5 | Paste a vendor's "new bank details" email into ChatGPT to ask if it looks like fraud | Support ticket | trust | M | $20 | build |
-| 6 | Use ChatGPT to write the controller or auditor summary that the integration is safe | Sales call | workflow | M | $20 | build (export from the Launch Plan) |
+| 6 | Use ChatGPT to write the controller or auditor summary that the integration is safe | Sales call | workflow | M | $20 | build (launch summary) |
 | 7 | Run invoices through a separate AI OCR tool before they reach bill pay | Forum/Reddit | capability | M | $300 | ignore |
-| 8 | Have ChatGPT write a CSV export/import script instead of paying for a real integration | Sales call | pricing | M | $20 | build (free to build already covers it) |
+| 8 | Have ChatGPT write a CSV export/import script instead of paying for a real integration | Sales call | pricing | M | $20 | build (bill list upload in the widget) |
 
 **Pattern assessment**
-- Workarounds found: 8
-- Build candidates: 5 · Partner candidates: 2 · Ignore: 1
-- Adjacent spend: up to ~$460/mo per customer, or ~$160 without invoice OCR, which we chose to ignore. The table adds up to $540, but five rows are probably the same $20 ChatGPT subscription.
-- Build items replace only about $20/mo of that spend, so this audit isn't evidence that customers will pay $99.
-- **Evidence still needed:** number of users behind each row, dates and quotes.
-- Dominant signal: trust + workflow. Users don't trust AI payment code on its own, so they check it somewhere else, and they want it to run where they already work.
+- Workarounds found: 8 · Still relevant: 6
+- Build candidates: 5 · Partner candidates: 0 · Ignore: 1 · Set aside: 2
+- Adjacent spend for the 6 that still apply: up to ~$420/mo per customer, or ~$120 without invoice OCR, which we chose to ignore. Four rows are probably the same $20 ChatGPT subscription.
+- Zapier/Make is the closest sign that SMBs pay for this today, at about $100/mo. It isn't proof they'll pay us $99.
+- Dominant signal: workflow. People stitch tools together to avoid moving between systems, which fits the new focus.
 
 **Action plan**
-- **Build:** (1) and (5) first: show the sandbox test results and a plain-English explanation with every fix, and flag recent vendor bank changes. Then (4) incident root cause after launch, (6) a one-click audit summary from the Launch Plan, and (8) a simple CSV path in the free tier.
-- **Partner:** (2) ship our MCP tools in Claude Code and Cursor so their agent calls our sandbox and safety review before production access. (3) an official Zapier/Make app where the payment step only runs on integrations that passed the review.
-- **Ignore + monitor:** (7) invoice OCR is a different job and plenty of tools do it well. Re-evaluate if bad invoice data starts showing up as a top cause of failed payments.
+- **Build:** (3) and (8) first: automated bill payment without Zapier or spreadsheets. Then (5) bank change warnings, (4) plain-English reasons for returns, and (6) the launch summary.
+- **Ignore + monitor:** (7) invoice OCR is a different job and plenty of tools do it well. Look again if bad invoice data becomes a top cause of wrong payments.
+- **Set aside:** (1) and (2). A developer can still add the widget, but we won't design for coding tools.
 
 **Roadmap brief**
-Audit: 8 workarounds · 5 build · 2 partner · 1 ignore · adjacent spend up to ~$460/mo (~$160 without OCR) · dominant signal: trust.
-Users already use AI around us, but they double-check it in ChatGPT because they don't trust it with money. The fix is to show proof (test results, explanations, bank change flags) inside the product, and to meet developers in Claude Code, Cursor and Zapier with the safety review as the required step.
+Audit: 8 workarounds · 6 still relevant · 5 build · 1 ignore · adjacent spend up to ~$420/mo (~$120 without OCR) · dominant signal: workflow.
+SMB staff already patch together Zapier, spreadsheets and ChatGPT to avoid jumping between systems. We replace that with payments inside the software they use, with approvals and someone watching.

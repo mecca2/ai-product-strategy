@@ -11,7 +11,7 @@ interface Props {
 
 export function ChatPanel({ open, onToggle, context }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "copilot", text: "Hi Maya. I'll connect to your system, build the payment automation in its own language, test it and install it. No coding needed. Ask me anything about a step, or try a question below." },
+    { role: "copilot", text: "Hi Maya. I'll help you pay bills right inside the software you use. We'll set it up, test it, and Dana approves it before any money moves. Ask me anything." },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -112,7 +112,7 @@ export function ChatPanel({ open, onToggle, context }: Props) {
             id="chat-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about this integration"
+            placeholder="Ask a question"
             className="h-10 min-w-0 flex-1 rounded-full bg-white pl-4 pr-11 text-[14px] text-ink shadow-[0_0_0_1px_rgb(0_0_0/0.1)] placeholder:text-ink-4 focus:shadow-[0_0_0_3px_rgb(0_113_227/0.35)] focus:outline-none"
           />
           <button
