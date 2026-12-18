@@ -9,7 +9,7 @@
 
 | Initiative | Metric | Confidence |
 |-----------|--------|-----------|
-| Size the market from our own customer data | At least 20% of SMB customers (or their volume) run their business on niche or custom software | M |
+| Size the market from our own customer data | At least 20% of SMB customers (or their volume) run their business on niche or custom software, and the share is higher among newer customers | M |
 | Usability test with 10 SMB employees on industry or custom software | 8 of 10 finish setup without help | M |
 | Launch approval policy agreed by product, risk and legal | Signed within 30 days of pilot kickoff, including launching without an engineer and liability | M |
 | Required tests and seeded problem set | 360 seeded problems; zero missed duplicates, bank changes or wrong amounts | M |
@@ -44,7 +44,7 @@
 
 **1. Why invest?** *(from [`01-the-bet/diagnostic.md`](../01-the-bet/diagnostic.md))*
 - **The problem:** SMBs run their business in industry or custom software, but payments happen somewhere else. People leave their work to pay, then come back to record it. Embedding payments needs a developer they don't have, and these apps are too niche or too customized for anyone to do it one app at a time.
-- **Why now:** AI can read an unfamiliar app and turn a plain request into a working setup, so a non-technical employee can do what used to need a developer.
+- **Why now:** two shifts. First, AI makes it easy for SMBs to build one-off apps to run their business, so we believe custom software will become much more common among SMBs, and every new app is one more place without payments. *(A belief; the market-sizing test checks whether the share is growing.)* Second, AI can read an unfamiliar app and turn a plain request into a working setup, so a non-technical employee can do what used to need a developer.
 - **What we get:** more payment volume, plus a monthly fee for monitoring and changes.
 - **Not for:** simple integrations with off-the-shelf software such as QuickBooks. That's standard integration work.
 - **Where we stand:** confidence M. The prototype is mocked and six assumptions are untested. The first two tests: whether at least 20% of our SMB customers run on niche or custom software, and whether 8 of 10 non-technical people can finish setup alone.
