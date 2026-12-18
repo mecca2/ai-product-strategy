@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Copilot board pitch</title>
+<meta name="claude:search" content="A slide deck pitching a payments copilot that lets non-technical staff add bill pay to niche and custom business software in plain English. Slides cover the problem, how setup works, trust controls, the moat, unit economics, risks, a three-horizon roadmap, kill criteria and the funding ask. Ice-blue and ink slides with a hot pink accent, navigated sideways like a presentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--soft:light-dark(#3d5965,#9fc3d0);
+--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe6,#1d4a5c);--pink:#ff2e7e;--pinkbg:light-dark(#ffe0ec,#4a1430);
+--deep:#06222e;--ice:#dff1f7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,56px)}
+h2{font-size:clamp(30px,3.6vw,48px);max-width:22ch}
+h3{font-size:20px;font-weight:600;line-height:1.2}
+p{margin:0}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 32px}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:clamp(20px,3vw,36px)}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:62ch}
+.k{color:var(--soft);font-size:14px}
+.pink{color:var(--pink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--card);border-radius:14px;padding:20px;display:grid;gap:8px;align-content:start}
+.big{font-family:"Space Grotesk",sans-serif;font-size:clamp(40px,5vw,64px);line-height:1;font-weight:500}
+.flag{background:var(--pinkbg);border-radius:10px;padding:12px 16px;font-size:15px}
+.flag b{color:var(--pink)}
+ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--ink)}
+.bar i.p{background:var(--pink)}
+.bars{display:grid;gap:10px}
+nav{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);background:var(--bg)}
+nav button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+nav button:hover{background:var(--ink);color:var(--bg)}
+nav button:focus-visible,.dots button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--line)}
+.dots button[aria-current=true]{background:var(--pink)}
+#count{font-size:14px;color:var(--soft);width:4.5em;text-align:end}
+/* cover */
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.cover{grid-template-columns:1fr}}
+.win{background:#fff;color:#06222e;border-radius:14px;box-shadow:0 24px 48px -20px rgba(6,34,46,.45);overflow:hidden;font-size:14px}
+.win .top{background:#1b3b48;color:#dff1f7;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:600}
+.win .top span{width:10px;height:10px;border-radius:50%;background:#4d6d7a}
+.win .body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:520px){.win .body{grid-template-columns:1fr}}
+.bills{padding:14px;display:grid;gap:6px;align-content:start;border-right:1px solid #e3eef2}
+.bills div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:#f2f8fa}
+.bills .hd{background:none;font-weight:600;color:#3d5965;padding:0 10px}
+.pay{padding:14px;background:#06222e;color:#dff1f7;display:grid;gap:10px;align-content:start}
+.pay .say{background:#dff1f7;color:#06222e;border-radius:12px 12px 12px 2px;padding:8px 12px}
+.pay .step{display:flex;gap:8px;align-items:center;font-size:13px}
+.pay .step b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1d4a5c;font-size:12px;flex:none}
+.pay .money b{background:#ff2e7e}
+.pay .tag{background:#ff2e7e;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:auto}
+.pay .ok{background:#0c3242;border-radius:8px;padding:8px 10px;font-size:13px}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.flow div{background:var(--card);border-radius:12px;padding:14px;display:grid;gap:4px;align-content:start}
+.flow div b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.flow div.m{background:var(--pink);color:#fff}
+.flow div.m .k{color:#ffe0ec}
+.lane{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lane span{background:var(--card);border-radius:20px;padding:6px 14px;font-size:15px}
+.lane em{font-style:normal;color:var(--soft)}
+.lane span.x{background:var(--pinkbg)}
+/* tiers */
+.tier{border-left:6px solid var(--ink);padding:6px 0 6px 14px;display:grid;gap:4px}
+.tier.p{border-color:var(--pink)}
+.tier.s{border-color:var(--soft)}
+/* table */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+/* roadmap */
+.hz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.hz .card{border-top:6px solid var(--ink)}
+.hz .card.p{border-top-color:var(--pink)}
+.gate{font-size:14px;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.ask{background:var(--deep);color:var(--ice);border-radius:18px;padding:clamp(20px,3vw,36px);display:grid;gap:20px}
+.ask .k{color:#9fc3d0}
+.ask .grid3 .card{background:#0c3242;color:var(--ice)}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.stage div{border-top:4px solid var(--ice);padding-top:10px;display:grid;gap:4px}
+.stage div.p{border-color:var(--pink)}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.6em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main class="deck" id="deck" tabindex="0" aria-label="Board pitch slides">
+
+<!-- 1 Cover -->
+<section class="slide" id="thesis" aria-label="Thesis">
+ <div class="in cover">
+  <div style="display:grid;gap:20px">
+   <p class="k">Payment Automation Copilot · board pitch · confidence: medium</p>
+   <h1>Payments inside the software a small business actually runs on</h1>
+   <p class="lede">Non-technical staff at businesses that run on niche or custom software add our payments to that software themselves, in plain English. That brings in payment volume that a one-app-at-a-time integration will never reach.</p>
+   <div class="flag"><b>Ask:</b> $500K · 3 engineers + 1 PM · 6 months, released in stages. If the first gate fails, we stop and the rest goes back.</div>
+  </div>
+  <figure style="margin:0;display:grid;gap:8px">
+   <div class="win" role="img" aria-label="A niche ERP's bills screen with a payments panel built in">
+    <div class="top"><span></span><span></span><span></span>Kettleworth ERP · Bills</div>
+    <div class="body">
+     <div class="bills">
+      <div class="hd"><span>Vendor</span><span>Due</span></div>
+      <div><span>Harbor Packaging</span><span>$2,140</span></div>
+      <div><span>Delta Freight Co.</span><span>$860</span></div>
+      <div><span>Pine Street Supply</span><span>$3,415</span></div>
+      <div><span>Ortiz Electric</span><span>$495</span></div>
+     </div>
+     <div class="pay">
+      <div class="say">Pay approved bills every Friday</div>
+      <div class="step"><b>1</b>Read approved bills and custom fields</div>
+      <div class="step"><b>2</b>Check for duplicates and bank changes</div>
+      <div class="step money"><b>3</b>Pay on Friday<span class="tag">Moves money</span></div>
+      <div class="ok">12/12 tests pass · waiting for owner approval</div>
+     </div>
+    </div>
+   </div>
+   <figcaption class="k">From the clickable prototype. Maya, office manager at Ridgeline Distribution (fictional), in Kettleworth (fictional). All data is mocked.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 2 Problem -->
+<section class="slide" id="problem" aria-label="The problem">
+ <div class="in">
+  <h2>Today the business runs in one system and pays from another</h2>
+  <p class="lede">An office manager at a 40-person distributor keeps bills in an industry system that a contractor customized. It has no payments built in, and nobody is going to add them for software this niche.</p>
+  <div class="grid2">
+   <div class="card">
+    <h3>Every Friday today</h3>
+    <div class="lane"><span>Kettleworth</span><em>→</em><span class="x">Export bills</span><em>→</em><span class="x">Separate pay system</span><em>→</em><span class="x">Back to mark paid</span></div>
+    <p class="k">She leaves her work to pay, then re-keys the results. Embedding payments would need a developer the business doesn't have.</p>
+   </div>
+   <div class="card">
+    <h3>With the Copilot</h3>
+    <div class="lane"><span>Kettleworth</span><em>→</em><span>Pay inside it</span><em>→</em><span>Owner approves</span></div>
+    <p class="k">She describes what she wants. The Copilot sets it up from ready-made parts, tests it on her own bills, and keeps watching after launch.</p>
+   </div>
+  </div>
+  <div class="grid3">
+   <div class="card"><h3>Who uses it</h3><p>Non-technical staff: an office manager, bookkeeper or AP clerk.</p></div>
+   <div class="card"><h3>Who approves</h3><p>The business owner or finance lead, who sets the limits.</p></div>
+   <div class="card"><h3>Not for</h3><p>Off-the-shelf software such as QuickBooks, Xero or NetSuite. That's standard integration work. The product tells those users so and stops.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 Strategic fit / why now -->
+<section class="slide" id="why-now" aria-label="Strategic fit and why now">
+ <div class="in">
+  <h2>More payment volume on our network, from software nobody else will connect</h2>
+  <div class="grid2">
+   <div class="card">
+    <h3>What we get</h3>
+    <ul>
+     <li><b>Payment volume</b>, the larger opportunity. Kill line: per-customer volume up at least 20% after 60 days.</li>
+     <li><b>A flat monthly fee</b> for monitoring and changes: $99 per live setup (proposed).</li>
+     <li><b>Bill pay first</b>, then collecting payments with the same setup.</li>
+    </ul>
+   </div>
+   <div class="card">
+    <h3>Why now: two shifts</h3>
+    <ul>
+     <li><b>More custom software.</b> AI makes it cheap for an SMB to build its own one-off business app, and none of those apps comes with payments.</li>
+     <li><b>Setup without a developer.</b> AI can read an app it hasn't seen and turn a plain request into a working setup.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="flag"><b>A belief, not a number yet.</b> We haven't measured how many SMBs run on niche or custom software. The first test pulls it from our own customer data. Pass mark: at least 20% of SMB customers (or their volume), with a higher share among customers from the last 2 years.</div>
+ </div>
+</section>
+
+<!-- 4 How it works -->
+<section class="slide" id="how" aria-label="How it works">
+ <div class="in">
+  <h2>Seven steps from a plain sentence to payments running</h2>
+  <div class="flow">
+   <div><b>Connect</b><span class="k">Pick the software. Known apps start from a shared record. Only her custom fields are new.</span></div>
+   <div><b>Describe</b><span class="k">"Pay approved bills every Friday."</span></div>
+   <div><b>Plan</b><span class="k">Six plain steps. Hidden instructions in bills are flagged, not followed.</span></div>
+   <div><b>Add it</b><span class="k">Inside the app, or on its own page. A secret-free snippet and a guide.</span></div>
+   <div><b>Test</b><span class="k">12 tests run on her own bills. Four protections can be turned on, each with proof.</span></div>
+   <div><b>Review</b><span class="k">9 checks and a safety score for the owner.</span></div>
+   <div class="m"><b>Go live</b><span class="k">The owner approves and sets limits. A trial run pays 2 small bills, then the full schedule starts.</span></div>
+  </div>
+  <div class="grid2">
+   <div class="card">
+    <h3>After launch</h3>
+    <p>When her software changes, payments pause. She answers one question, the tests run again, and payments restart. Every other business on that app gets checked too.</p>
+   </div>
+   <div class="card">
+    <h3>What the tests catch in the demo</h3>
+    <div class="bars">
+     <div class="bar"><span>Tests passing</span><i style="width:58%"></i><span>7/12</span></div>
+     <div class="bar"><span>After protections</span><i class="p" style="width:100%"></i><span>12/12</span></div>
+    </div>
+    <p class="k">Mocked prototype. The safety score goes from 56 to 100. The problems are business-specific: an invoice entered twice, new bank details, a bill changed after approval, a credit that changes the amount owed.</p>
+   </div>
+  </div>
+  <p class="k">The Copilot configures ready-made parts. It doesn't write code, and nobody has to. Prototype: <a class="pink" href="https://mecca2.github.io/ai-product-strategy/">mecca2.github.io/ai-product-strategy</a></p>
+ </div>
+</section>
+
+<!-- 5 Trust -->
+<section class="slide" id="trust" aria-label="Trust">
+ <div class="in">
+  <h2>It never presents a guess as fact, and never approves its own work</h2>
+  <div class="grid2">
+   <div class="card">
+    <h3>How sure it is decides what it does</h3>
+    <div class="tier"><b>Confident, over 95%</b><span class="k">Shows the test that proves it, then offers "Turn it on."</span></div>
+    <div class="tier s"><b>Uncertain, 50–95%</b><span class="k">Asks one question the user can answer about a real bill.</span></div>
+    <div class="tier p"><b>Not confident, under 50%</b><span class="k">Stops, says so plainly, and tells the user and the owner.</span></div>
+   </div>
+   <div class="card">
+    <h3>Who may do what</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Automatic</th><th>Owner approval</th><th>Never automatic</th></tr></thead>
+     <tbody><tr><td>Plan, suggest settings, run tests, pause payments</td><td>Launch, or change who gets paid, how much or when</td><td>Change bank details, raise its own limits, override a failed test</td></tr></tbody>
+    </table></div>
+   </div>
+  </div>
+  <div class="grid3">
+   <div class="card"><p class="big">95%</p><p>of seeded problems caught, with zero missed duplicates, bank changes or wrong amounts.</p></div>
+   <div class="card"><p class="big pink">92%</p><p>Below this, or after one critical miss, new launches pause automatically.</p></div>
+   <div class="card"><p class="big">50 → 500</p><p>Launch limits rise only after clean launches, and drop back after one serious mistake.</p></div>
+  </div>
+  <div class="flag"><b>Not proven yet:</b> the test set has 10 rows today. The 360 seeded problems are Horizon 1 work, partner red-team findings aren't recorded, and liability when a test misses something is still open with legal.</div>
+ </div>
+</section>
+
+<!-- 6 Moat -->
+<section class="slide" id="moat" aria-label="What's defensible">
+ <div class="in">
+  <h2>Easy setup can be copied. A shared record of every niche app can't.</h2>
+  <div class="grid2">
+   <div class="card">
+    <h3>Learning loops, scored on design (nothing live)</h3>
+    <div class="bars">
+     <div class="bar"><span>Network</span><i style="width:80%"></i><span>4/5</span></div>
+     <div class="bar"><span>Correction</span><i style="width:60%"></i><span>3/5</span></div>
+     <div class="bar"><span>Preference</span><i style="width:60%"></i><span>3/5</span></div>
+     <div class="bar"><span>Domain context</span><i class="p" style="width:40%"></i><span>2/5</span></div>
+    </div>
+    <p class="k">12/20 overall. Domain context is the weakest loop and the one the product depends on: in a long tail of thousands of apps, every new app starts close to zero.</p>
+   </div>
+   <div class="card">
+    <h3>Who could take the value (estimates)</h3>
+    <div class="bars">
+     <div class="bar"><span>Niche vendors add payments</span><i class="p" style="width:100%"></i><span>~30%</span></div>
+     <div class="bar"><span>AI agents in any app</span><i style="width:83%"></i><span>~25%</span></div>
+     <div class="bar"><span>Integrators, local IT</span><i style="width:67%"></i><span>~20%</span></div>
+     <div class="bar"><span>Ramp, Melio</span><i style="width:33%"></i><span>~10%</span></div>
+    </div>
+    <p class="k">Vendors are adding payments now in the biggest verticals. AI agents are 6–12 months out.</p>
+   </div>
+  </div>
+  <div class="grid3">
+   <div class="card"><h3>Payment network</h3><p>Money still moves through a licensed network with approvals, limits and someone watching.</p></div>
+   <div class="card"><h3>Shared app records</h3><p>Fields, custom fields, approvals and recent changes, learned by kind of app, so even a new app starts partly known.</p></div>
+   <div class="card"><h3>What breaks when apps change</h3><p>One customer's app change warns every other business on that app.</p></div>
+  </div>
+  <p class="k">Moat 3/5 today, 4/5 once shared records and monitoring are proven. Model vendor lock-in: partial. Every AI call goes through a router, but a 48-hour swap isn't proven until the eval harness exists.</p>
+ </div>
+</section>
+
+<!-- 7 Economics -->
+<section class="slide" id="economics" aria-label="Economics">
+ <div class="in">
+  <h2>$49 profit on a $99 fee, and support hours are the real threat</h2>
+  <div class="grid3">
+   <div class="card"><p class="big">$99</p><p>a month per live setup, free to set up (proposed). Paying more bills never raises the fee.</p></div>
+   <div class="card"><p class="big">~50%</p><p>fee margin. It rests on a $50 cost placeholder we still need to rebuild with measured costs.</p></div>
+   <div class="card"><p class="big pink">1.6 hrs</p><p>of support per customer per month wipes out the whole fee profit.</p></div>
+  </div>
+  <div class="grid2">
+   <div class="card">
+    <h3>Stress tests, monthly fee profit per customer</h3>
+    <div class="bars">
+     <div class="bar"><span>Base case</span><i style="width:11%"></i><span>+$49</span></div>
+     <div class="bar"><span>Model costs ×3</span><i class="p" style="width:1%"></i><span>−$1</span></div>
+     <div class="bar"><span>1 support hr / week</span><i class="p" style="width:20%"></i><span>−$81</span></div>
+     <div class="bar"><span>Payments ×10</span><i class="p" style="width:100%"></i><span>−$401</span></div>
+    </div>
+    <p class="k">Bar length is the size of the result. Pink means a loss. The ×10 payment case is covered if we earn about 4¢ or more per payment.</p>
+   </div>
+   <div class="card">
+    <h3>What it means</h3>
+    <ul>
+     <li>Model cost isn't the risk. Small models do most of the work: 65% monitoring, 20% chat and setup help, 15% hard reading.</li>
+     <li>Support is the risk, and the first customer on each new app is the most likely to call.</li>
+     <li>Extra profit per customer = $49 + (today's payment revenue × 20% volume lift).</li>
+    </ul>
+   </div>
+  </div>
+  <div class="flag"><b>Biggest gap:</b> we don't yet have our own payment revenue numbers, and that's the larger stream. Until finance gives us those numbers, the case rests on the fee alone. They're due by week 6.</div>
+ </div>
+</section>
+
+<!-- 8 Risks -->
+<section class="slide" id="risks" aria-label="Risks">
+ <div class="in">
+  <h2>Three ways this fails, and how we'd see each one coming</h2>
+  <div class="grid3">
+   <div class="card">
+    <h3>Trust</h3>
+    <p><b>The headline:</b> "AI sent a vendor payment to a fraudster's account" or "paid the same vendor twice."</p>
+    <p class="k">How it's caught: bank changes are never automatic. A bank change in the last 7 days, instructions hidden in payment data, or a request to skip a check stops the launch. The owner approves, and the trial run uses 2 small bills.</p>
+   </div>
+   <div class="card">
+    <h3>Scale</h3>
+    <p><b>At 10x:</b> support and app-record upkeep break first, and both grow with the number of <i>apps</i>, not customers.</p>
+    <p class="k">Tripwires: support over 1 hour per customer per month pauses new customers. One app causing over 20% of pauses gets its record rebuilt. Open regulatory items: NACHA, SOC 2, and a money transmission question for legal.</p>
+   </div>
+   <div class="card">
+    <h3>Competition</h3>
+    <p><b>The kill scenario:</b> niche vendors take the large verticals, leaving only the thinnest part of the tail.</p>
+    <p class="k">Tripwires: most pilot sign-ups turn out to be on off-the-shelf software (Scope kill), or by week 6 no app has 3 or more live customers (Horizon 2 stop).</p>
+   </div>
+  </div>
+  <div class="flag"><b>Top risk overall:</b> every niche app is new to us, so setup may need our help each time, and that breaks the $99 price. The first gate tests exactly this.</div>
+ </div>
+</section>
+
+<!-- 9 Roadmap -->
+<section class="slide" id="roadmap" aria-label="Roadmap">
+ <div class="in">
+  <h2>Earn each horizon before funding the next</h2>
+  <div class="hz">
+   <div class="card p">
+    <p class="k">Horizon 1 · Ship · weeks 0–4</p>
+    <h3>Prove non-technical people can do this alone</h3>
+    <ul>
+     <li>Size the market from our own customer data</li>
+     <li>Usability test: 8 of 10 SMB staff finish setup unaided</li>
+     <li>Launch policy signed by product, risk and legal</li>
+     <li>Eval harness, model routing, 360 seeded problems</li>
+     <li>Core setup flow: connect, describe, plan, test, approve, trial run</li>
+    </ul>
+    <p class="gate"><b>Gate:</b> sizing, usability and policy all pass, or we stop or reframe.</p>
+   </div>
+   <div class="card">
+    <p class="k">Horizon 2 · Validate · months 1–3</p>
+    <h3>Prove it compounds and pays</h3>
+    <ul>
+     <li>Shared app records: 30% less help on known apps</li>
+     <li>Guided fix when an app changes</li>
+     <li>Patterns from similar apps: 70% of suggestions confirmed</li>
+     <li>Warn every business on an app</li>
+     <li>$99 pricing: at least 50% accept at go-live</li>
+     <li>Measured costs and payment revenue</li>
+    </ul>
+    <p class="gate"><b>Each bet has a week-6 or week-8 kill line.</b></p>
+   </div>
+   <div class="card">
+    <p class="k">Horizon 3 · Explore · months 3–6</p>
+    <h3>Expand only on proof</h3>
+    <ul>
+     <li>Collect payments with the same setup</li>
+     <li>Network-wide vendor bank change alerts</li>
+     <li>Guarantee tier</li>
+    </ul>
+    <p class="gate"><b>First:</b> bill pay passes setup (60% unaided) and volume (+20%). Legal approves sharing data between customers. An insurer or our balance sheet can cover losses.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 Kill criteria and evidence -->
+<section class="slide" id="kill" aria-label="Kill criteria">
+ <div class="in">
+  <h2>We know what failure looks like, and we'll stop on it</h2>
+  <p class="lede">The evidence so far is mostly judgment. The prototype is mocked, and six assumptions are untested. These are the lines that stop or reframe the bet.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Area</th><th>We stop or reframe if</th></tr></thead>
+   <tbody>
+    <tr><td>Setup</td><td>Fewer than 60% of people who start finish setup without our help</td></tr>
+    <tr><td>Volume</td><td>Payment volume per pilot customer isn't up 20% after 60 days</td></tr>
+    <tr><td>Retention</td><td>More than 5% of paying customers cancel per month after month 3</td></tr>
+    <tr><td>Accuracy</td><td>Tests miss more than 1 in 20 seeded problems or over 25% of flags are false alarms. Any missed duplicate, bank change or wrong amount blocks launch</td></tr>
+    <tr><td>Incidents</td><td>In the first 50 launches, a vendor is paid twice or money goes to the wrong account</td></tr>
+    <tr><td>Policy</td><td>Risk and legal haven't agreed to launches without an engineer within 30 days of pilot kickoff</td></tr>
+    <tr><td>Scope</td><td>Most pilot sign-ups run on off-the-shelf software</td></tr>
+    <tr><td>Long tail</td><td>A setup on a never-connected app needs our help more than half the time</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- 11 Ask -->
+<section class="slide" id="ask" aria-label="The ask">
+ <div class="in">
+  <div class="ask">
+   <p class="k">The ask</p>
+   <h2 style="max-width:none">$500K · 3 engineers + 1 PM · 6 months, released in stages</h2>
+   <div class="stage">
+    <div class="p"><b>Weeks 0–4 · about $80K pro rata</b><span>Three yes-or-no answers that cost little: market sizing from our own data, a usability test on the existing prototype, and a signed launch policy. If any fails, we stop and the rest goes back to the pool.</span></div>
+    <div><b>Months 1–3</b><span>Bill pay live with pilot customers. A measured catch rate on 360 seeded problems, real cost per setup, our payment revenue per customer, and acceptance of $99.</span></div>
+    <div><b>Months 3–6</b><span>Shared app records cut setup help by 30%. Decide whether collecting payments is next, only if setup and volume pass.</span></div>
+   </div>
+   <div class="grid3">
+    <div class="card"><h3>One decision from this room</h3><p>Whether launches without an engineer can go ahead, within 30 days of pilot kickoff.</p></div>
+    <div class="card"><h3>What gets paused</h3><p><span class="pink">To fill in:</span> name the bet these four people come from. The strategy doesn't say yet.</p></div>
+    <div class="card"><h3>To confirm</h3><p>Whether $500K covers fully loaded headcount. If it does, very little is left for legal review, pilot support and model costs.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+</main>
+<nav aria-label="Slide controls">
+ <button id="prev" type="button">Previous</button>
+ <div class="dots" id="dots"></div>
+ <span id="count"></span>
+ <button id="next" type="button">Next</button>
+</nav>
+<script>
+{
+ const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],dots=document.getElementById('dots'),count=document.getElementById('count');
+ dots.innerHTML=slides.map((s,i)=>`<button type="button" aria-label="Go to slide ${i+1}: ${s.getAttribute('aria-label')}"></button>`).join('');
+ const db=[...dots.children];
+ let cur=0;
+ const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:slides[i].offsetLeft-deck.offsetLeft});};
+ const mark=i=>{cur=i;db.forEach((b,j)=>b.setAttribute('aria-current',j===i));count.textContent=`${i+1} / ${slides.length}`;try{if(location.hash!=='#'+slides[i].id)history.replaceState(null,'','#'+slides[i].id)}catch(_){}};
+ db.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+ document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+ document.getElementById('next').addEventListener('click',()=>go(cur+1));
+ addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)mark(slides.indexOf(e.target))},{root:deck,threshold:0.6});
+ slides.forEach(s=>io.observe(s));
+ const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0)go(i)};
+ addEventListener('hashchange',fromHash);
+ mark(0);fromHash();
+}
+</script>
+</body>
+</html>
