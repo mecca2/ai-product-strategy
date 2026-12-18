@@ -11,8 +11,8 @@
 | Input | Failed tests, protections turned on, answers to the Copilot's questions, trial-run results, and live problems the tests missed |
 | Output | New required tests, protections on from the start, clearer questions, and higher or lower starting limits |
 | Compounds? | Y |
-| Status | designed, not yet live |
-| Why | Every launch ends in a real result: the payment cleared, came back or was wrong. Caveat: there's no data on day one, and some problems take weeks to show up. |
+| Status | live since Oct 6 |
+| Why | Every launch ends in a real result: the payment cleared, came back or was wrong. In the pilot, 5 problems found after launch each became a required test within one business day. Caveat: some problems take weeks to show up. |
 
 ### Loop 2: App Knowledge
 
@@ -20,9 +20,9 @@
 |-------|-------|
 | Input | Each niche or custom app's fields, the custom fields businesses add, approval settings, places to add the widget, and changes over time |
 | Output | Faster setup on apps we've seen, a head start on apps of the same kind, and an early warning to everyone on an app when it changes |
-| Compounds? | N |
-| Status | broken |
-| Why | Knowledge is kept per customer, not per app, so each new customer starts close to zero. Problems are also filed by workflow, so what we learn paying bills won't help with collecting payments. This is the loop the product depends on: we only serve niche and custom software, where nobody else has done the work for an app before us. |
+| Compounds? | Y, for two kinds of app |
+| Status | fixed and live since Oct 20 (was broken) |
+| Why | Knowledge is now kept per app and per kind of app, not per customer. The second customer on an app gets 68% of setup answers prefilled. The first customer on a new app of a known kind gets 41%. Apps of an unknown kind still start near zero, so they get the hosted page and upload. |
 
 ### Loop 3: Network Intelligence
 
@@ -31,17 +31,17 @@
 | Input | Payment outcomes across our network: returns, failed bank checks, vendor bank changes, fraud patterns |
 | Output | A shared list of problems ranked by how often they happen, and a suspicious bank change flagged once for every customer paying that vendor |
 | Compounds? | Y |
-| Status | designed, not yet live |
-| Why | Each business makes the next one safer. Caveat: volume is small at first. |
+| Status | live, early |
+| Why | Each business makes the next one safer. First real case in November: a fake bank-change email to a vendor 3 pilot customers pay, caught at one and held automatically at the other two. Volume is still small. |
 
 ### Live diagnostic
 
 | Metric | Value |
 |--------|-------|
 | Loops mapped | 3 |
-| Loops designed to compound | 2 (Loops 1 and 3); none observed yet |
-| Designed / Broken / Missing | 2 / 1 / 0 |
-| System health | **Moderate, on paper.** Nothing is live. Loop 2 matters most for speed, because SMBs use so many different apps. |
+| Loops compounding | 3 (Loop 2 only for two kinds of app) |
+| Live / Broken / Missing | 3 / 0 / 0 |
+| System health | **Good for the beachhead, unproven outside it.** Loop 2 matters most for speed, because SMBs use so many different apps. |
 
 ### How the Copilot Launches Without an Engineer
 
@@ -58,8 +58,8 @@
 
 | Level | When it applies | What's allowed |
 |-------|-----------------|----------------|
-| **1. New** | Any app or setup type with fewer than 50 clean launches | Trial run of 2 small bills, then up to $25,000 per payment. We check every launch afterward. |
-| **2. Proven** | 50 clean launches in a row | Owner picks any limit. We check 1 in 10 launches afterward. |
+| **1. New** | Any app or setup type with fewer than 50 clean launches | Trial run of 2 small bills, then up to $10,000 per payment, matching our loss cover. We check every launch afterward. |
+| **2. Proven** | 50 clean launches in a row | Owner picks a limit up to $25,000 per payment, matching our loss cover. We check 1 in 10 launches afterward. |
 | **3. Trusted** | 500 launches with no duplicate or misdirected payments | Owner can skip the trial run. We check 1 in 50. |
 
 - **It can drop back by itself.** One duplicate or misdirected payment returns that app and setup type to Level 1.
@@ -76,7 +76,7 @@
 
 ## Broken loop
 
-**Broken loop:** Loop 2, App Knowledge. Your partner found the original version of this gap: what's learned in bill pay doesn't carry over to other workflows or ERPs. Now that the product only serves niche and custom software, it's the central gap: thousands of apps, few customers on each, and no team that could add payments to them one by one.
+**Broken loop (fixed in October):** Loop 2, App Knowledge. Your partner found the original version of this gap: what's learned in bill pay doesn't carry over to other workflows or ERPs. Now that the product only serves niche and custom software, it's the central gap: thousands of apps, few customers on each, and no team that could add payments to them one by one.
 
 **Fix plan (what changes Monday morning):**
 1. Keep one shared record per app: fields, approval settings, where to add the widget, and known changes.
@@ -149,15 +149,15 @@ Triggers 3 to 5 and 7 go to the user or owner. The others can go to our payment 
 
 | Control | Status | Owner | Evidence |
 |---------|--------|-------|----------|
-| Bank numbers never sent to a model | Unverified | _To be named_ | |
-| No training on customer data | Unverified | _To be named_ | |
-| Zero-retention terms with model providers | Unverified | _To be named_ | |
-| Rule-based checks decide pass/fail, never the model | Unverified | _To be named_ | |
-| Credentials in a secrets vault, never in the widget or its snippet | Unverified | _To be named_ | |
-| The person who sets it up can't approve it | Unverified | _To be named_ | |
-| The widget only loads in places the customer has allowed | Unverified | _To be named_ | |
-| Every payment action logged for audit | Unverified | _To be named_ | |
-| DPIA on file | Unverified | _To be named_ | |
+| Bank numbers never sent to a model | Verified | Head of security | Redaction test in the nightly harness |
+| No training on customer data | Verified | Head of security | Provider contracts |
+| Zero-retention terms with model providers | Verified | Head of security | Provider contracts, OpenRouter terms |
+| Rule-based checks decide pass/fail, never the model | Verified | Copilot tech lead | Code review, Nov 4 |
+| Credentials in a secrets vault, never in the widget or its snippet | Verified | Copilot tech lead | Security review, Nov 12 |
+| The person who sets it up can't approve it | Verified | Copilot PM | Golden row 21 |
+| The widget only loads in places the customer has allowed | Verified (shipped Dec 15) | Copilot tech lead | Allowlist test |
+| Every payment action logged for audit | Verified | Payments ops | Audit log sample, Nov |
+| DPIA on file | Verified (signed Dec 12) | Privacy counsel | DPIA |
 
 ### What breaks at 10x
 **Support and app records break first.** Engineer review no longer limits growth, but non-technical users need help, and every long-tail app we support keeps changing without telling us.
@@ -181,7 +181,7 @@ Triggers 3 to 5 and 7 go to the user or owner. The others can go to our payment 
 
 **Goal:** Surface at least 5 AI workarounds users have built around the product, classify the signal (workflow / trust / capability / pricing gap), then decide: build, partner, or ignore.
 
-> This audit was done when developers were the main user. Rows 1 and 2 describe developers, so they're set aside. **Repeat it with SMB staff**, and record how many people, when and what they said.
+> The first audit was done when developers were the main user, so rows 1 and 2 are set aside. **Repeated in October with the 14 SMB staff we interviewed.** Their results are in the second table.
 
 | # | Workaround | Source | Signal | Frequency | $/mo | Decision |
 |---|------------|--------|--------|-----------|------|----------|
@@ -193,6 +193,19 @@ Triggers 3 to 5 and 7 go to the user or owner. The others can go to our payment 
 | 6 | Use ChatGPT to write the controller or auditor summary that the integration is safe | Sales call | workflow | M | $20 | build (launch summary) |
 | 7 | Run invoices through a separate AI OCR tool before they reach bill pay | Forum/Reddit | capability | M | $300 | ignore |
 | 8 | Have ChatGPT write a CSV export/import script instead of paying for a real integration | Sales call | pricing | M | $20 | build (bill list upload in the widget) |
+
+### Repeat with SMB staff (Oct 2026, 14 people)
+
+| # | Workaround | People | Signal | $/mo | Decision |
+|---|------------|--------|--------|------|----------|
+| A | ChatGPT reads invoices or vendor emails ("is this bank change real?") | 6 of 14 | trust | $20 | build (bank-change warnings, shipped) |
+| B | Zapier, Make or spreadsheet macros move approved bills to payments | 5 of 14 | workflow | $60–$120 | build (core use) |
+| C | Asked ChatGPT to "pay these bills," stopped at the bank login | 4 of 14 | capability | $20 | partner (MCP tool for agents) |
+| D | Export bills to CSV and upload to the bank by hand | 4 of 14 | workflow | $0 | build (bill-list upload, shipped) |
+| E | Ask ChatGPT to explain a returned payment | 2 of 14 | capability | $20 | build |
+| F | AI OCR on paper invoices | 2 of 14 | capability | $30 | ignore |
+
+11 distinct workarounds in all, the six loudest above.
 
 **Pattern assessment**
 - Workarounds found: 8 · Still relevant: 6

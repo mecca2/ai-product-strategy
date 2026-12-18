@@ -3,7 +3,7 @@
 ## What I Built
 A clickable prototype of the Payment Automation Copilot. Maya, an office manager with no coding skills, runs her work in Kettleworth ERP, a niche distribution system her company had customized. Kettleworth has no payments built in, and nobody is going to add them for a system this niche. She says how she wants to pay bills. The Copilot works out how Kettleworth stores bills, makes a plan and adds payments inside it, or on its own page. It tests the setup against common payment problems. The owner approves it, a small trial run proves it works, and the Copilot keeps watching.
 
-**What it doesn't prove:** everything is mocked, including the bills, tests and results. It shows the experience. It doesn't show that real people can finish setup alone, or that our tests catch real problems. The [usability test](usability-test.md) checks the first one.
+**What it doesn't prove:** everything here is mocked, including the bills, tests and results. It shows the experience. Round 1 of the [usability test](usability-test.md) ran on it. Round 2 and the pilot run on a separate working alpha with real bills.
 
 ## Tool Used
 Claude Code (built from the spec in this file)
@@ -15,9 +15,9 @@ https://mecca2.github.io/ai-product-strategy/
 Copilot. It helps non-technical people do something that used to need a developer. Its strongest moment is close to an Oracle: it finds payment problems the user didn't know to look for.
 
 ## The Bet in One Sentence
-70% confident that a non-technical SMB employee can automate bill payments inside the niche or custom software their business runs on, in under a day and without help, and that businesses who do will send more payments through us and pay monthly to keep it running.
+75% confident that a non-technical SMB employee can automate bill payments inside the niche or custom software their business runs on, in under a day and without help, and that businesses who do will send more payments through us and pay monthly to keep it running.
 
-> The 70% comes from the first version of this bet, which was about developers. Reset it after the usability test.
+> Was 70%. Raised to 75% after the usability test, interviews and the first 60-day pilot reads. See [`diagnostic.md`](diagnostic.md).
 
 ## Kill Criteria
 Stop or reframe the bet if any of these happen:
