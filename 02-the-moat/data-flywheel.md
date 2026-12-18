@@ -23,16 +23,17 @@
 **How it compounds:** The next setup starts filled in, and monitoring uses the same rules to decide what looks wrong. Not higher: an SMB may only set this up once or twice, so the loop turns slowly.
 
 ### Domain Context Loop - 2/5
-**What you capture today:** Each connected app's fields, approval settings and recent changes. Problems are filed by workflow (paying bills first).
-**How it compounds:** Two kinds of learning could carry over: what breaks in one app helps every customer on that app, and problems found paying bills also apply to collecting payments. Neither is built yet, so each new app starts close to zero.
+**What you capture today:** Each connected app's fields, the custom fields each business added, approval settings and recent changes. Problems are filed by workflow (paying bills first).
+**How it compounds:** Three kinds of learning could carry over: what one customer teaches us about an app helps every customer on that app; how one kind of app stores bills (distribution ERPs, construction job costing) helps with the next app of that kind; and problems found paying bills also apply to collecting payments. None is built yet, so each new app starts close to zero.
+**Why this loop is now the product:** we only serve the long tail, where many apps have a handful of our customers each and some (custom software) have exactly one. If this loop doesn't turn, every setup is a first setup.
 
 ### Network Loop - 4/5
 **What you capture today:** Which protections each kind of business needs, which app changes break setups, and payment outcomes across our network (returns, bank changes, fraud patterns). All shared without company names.
 **How it compounds:** When an app changes, the first customer to hit it helps everyone else on that app. A suspicious bank change at one business can protect every customer paying that vendor. Not a 5: volume starts small.
 
 **Total Flywheel Score: 12/20**
-**Weakest Loop:** Domain Context (2/5). SMBs use hundreds of different apps. If each one starts from zero, setup stays slow and competitors only need to do one app well.
-**Fix for weakest loop:** Keep one shared record per app (fields, approval settings, where to add the widget, recent changes) and file every problem by type, not by workflow. A customer connecting an app we've seen should start with most of it filled in. Measure it as the share of setup answers the Copilot already knows for a repeat app, with a target of 70% by the end of the pilot.
+**Weakest Loop:** Domain Context (2/5). The long tail has thousands of industry and custom apps. If each one starts from zero, setup stays slow, support eats the price, and a competitor only needs to do one vertical well.
+**Fix for weakest loop:** Keep one shared record per app (fields, approval settings, where to add the widget, recent changes), group apps by kind so patterns carry over to apps we haven't seen, and file every problem by type, not by workflow. Measure two things by the end of the pilot: the share of setup answers the Copilot already knows for a repeat app (target 70%), and for an app nobody has connected (target 40%).
 
 ---
 
@@ -41,29 +42,31 @@
 > Estimates, not research. Timelines and percentages are judgment calls, redone for the SMB focus.
 
 ### 1. Platform Encroachment
-**Attacker:** accounting and ERP software with built-in bill pay (QuickBooks, NetSuite)
-**Vector:** Bill pay is already there, with nothing to set up.
-**Time-to-threat:** Now
-**% of value at risk:** ~35%. Customers with one accounting system may not need us. Those who also work in industry or custom software still do.
+**Attacker:** niche and industry software vendors adding their own payments
+**Vector:** Payments built into the industry app, often through an embedded-payments provider. The largest vertical platforms already do this.
+**Time-to-threat:** Now for the biggest verticals; slow for small, customized and custom apps
+**% of value at risk:** ~30%. Concentrated in the most popular industry apps. The smaller and more customized the app, the less likely its vendor builds payments, which is why we focus there.
+
+> Off-the-shelf accounting software (QuickBooks, NetSuite) is no longer the main threat: it's out of scope, and businesses that run on niche or custom software still work outside it all day.
 
 ### 2. Vertical Competitor
-**Attacker:** Ramp and Melio
-**Vector:** Simple bill pay for SMBs, with their own payment networks.
-**Time-to-threat:** Now to 6 months
-**% of value at risk:** ~25%. They ask customers to work in their app. We put payments in the customer's app, and that has to matter to users.
-**Data they have that we don't:** Card and employee spend alongside bills.
+**Attacker:** integration tools (Zapier, Make, Workato) and local IT contractors who build one-off connections; Ramp and Melio further back
+**Vector:** A contractor builds a custom export or script for one business. Ramp and Melio offer simple bill pay, but in their own app. We put payments inside the software the business runs on.
+**Time-to-threat:** Now
+**% of value at risk:** ~20%. One-off builds work until the app changes, and nobody is watching when they break. Ramp and Melio still ask people to leave their software to pay, so they're ~10% at most.
+**Data they have that we don't:** Contractors know each customer's customizations in depth. Ramp has card and employee spend alongside bills.
 
 ### 3. Adjacent Expansion
-**Attacker:** Zapier and Make, and AI assistants such as ChatGPT and Microsoft Copilot
-**Vector:** "Pay my approved bills every Friday" as a no-code template or a chat request.
+**Attacker:** AI agents that can operate any app, such as ChatGPT and Microsoft Copilot
+**Vector:** "Read the approved bills in Kettleworth and pay them every Friday", with no connector at all. This attacks the long tail directly, because the agent doesn't care how niche the app is.
 **Time-to-threat:** 6-12 months
-**% of value at risk:** ~20%. They can start a payment. They don't offer owner limits, a trial run or someone watching when it breaks.
+**% of value at risk:** ~25%. They can read an app and start a payment. They don't offer owner limits, a trial run, a record of what breaks in each app, or someone watching when it does.
 **Distribution advantage:** People already use them every day.
 
-**Is this harder to copy because users aren't technical?** Partly. Our user won't build this in a coding tool, so that threat is lower. But simple setup can be copied by anyone who sells to the same people. What's hard to copy is the payment network, a tested connector for each app, and knowing what breaks.
+**Is this harder to copy because users aren't technical?** Partly. Our user won't build this in a coding tool, so that threat is lower. But simple setup can be copied by anyone who sells to the same people. What's hard to copy is the payment network, a shared record for each long-tail app, and knowing what breaks when those apps change.
 
 ### Depending on the apps we embed in
-QuickBooks or NetSuite could limit our connector or copy the feature. To reduce that risk, offer the hosted page for every customer, spread across many apps, and put effort into industry and custom software that the big vendors don't serve.
+A niche app vendor could close its API, block embedded pages or add payments itself. Because we're spread across thousands of small apps, no single vendor can hurt us much, but each one can strand its own customers. To reduce that risk, offer the hosted page and bill-list upload for every customer, so payments keep working when an app closes the door.
 
 ---
 

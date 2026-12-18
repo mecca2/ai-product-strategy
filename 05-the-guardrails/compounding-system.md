@@ -18,11 +18,11 @@
 
 | Field | Entry |
 |-------|-------|
-| Input | Each app's fields, approval settings, places to add the widget, and changes over time |
-| Output | Faster setup on apps we've seen, and an early warning to everyone on an app when it changes |
+| Input | Each niche or custom app's fields, the custom fields businesses add, approval settings, places to add the widget, and changes over time |
+| Output | Faster setup on apps we've seen, a head start on apps of the same kind, and an early warning to everyone on an app when it changes |
 | Compounds? | N |
 | Status | broken |
-| Why | Knowledge is kept per customer, not per app, so each new customer starts close to zero. Problems are also filed by workflow, so what we learn paying bills won't help with collecting payments. |
+| Why | Knowledge is kept per customer, not per app, so each new customer starts close to zero. Problems are also filed by workflow, so what we learn paying bills won't help with collecting payments. This is the loop the product depends on: we only serve niche and custom software, where nobody else has done the work for an app before us. |
 
 ### Loop 3: Network Intelligence
 
@@ -47,7 +47,7 @@
 
 **The AI never approves its own work.** It suggests and explains. Fixed tests decide what's safe, the owner decides whether to launch, and real results decide how much freedom it gets.
 
-1. **Ready-made parts.** It only uses components and connectors we've already tested. It can't write new ones.
+1. **Ready-made parts.** It only uses components and app adapters (API, export, email) we've already tested. It configures them for each app, including custom fields, and can't write new ones.
 2. **Required tests.** Every one must pass.
 3. **Owner approval and limits.** Someone other than the person who set it up.
 4. **Trial run.** A few small bills go first. The user confirms they arrived.
@@ -72,20 +72,20 @@
 
 **Yes, if the loops work as designed.** The advantage isn't the model. The tests, app knowledge and payment outcomes keep improving with a frozen model. The risk is that simple setup gets copied before we have enough app knowledge and payment history to be clearly better.
 
-**Real moat to name:** (1) our payment network, (2) tested connectors and a record of how each app changes, (3) our view of returns, bank changes and fraud across businesses, (4) being inside the software people use every day, with their limits and history in place.
+**Real moat to name:** (1) our payment network, (2) a shared record for each long-tail app and how it changes, (3) our view of returns, bank changes and fraud across businesses, (4) being inside the software people use every day, with their limits and history in place.
 
 ## Broken loop
 
-**Broken loop:** Loop 2, App Knowledge. Your partner found the original version of this gap: what's learned in bill pay doesn't carry over to other workflows or ERPs. With SMBs, the number of different apps makes it bigger.
+**Broken loop:** Loop 2, App Knowledge. Your partner found the original version of this gap: what's learned in bill pay doesn't carry over to other workflows or ERPs. Now that the product only serves niche and custom software, it's the central gap: thousands of apps, few customers on each, and no team that could add payments to them one by one.
 
 **Fix plan (what changes Monday morning):**
 1. Keep one shared record per app: fields, approval settings, where to add the widget, and known changes.
 2. File every problem by type (duplicate, returned, changed bill, bank change, wrong amount), not by workflow.
-3. When someone connects an app we've seen, fill in what we know and ask them to confirm.
+3. When someone connects an app we've seen, fill in what we know and ask them to confirm. When it's an app we haven't seen, start from apps of the same kind and confirm every field against their real bills.
 4. When an app changes for one customer, check everyone else on it before their next run.
 5. Treat knowledge from a different app as a question to ask, never as a fact.
-6. Owner: the Copilot PM plus one connector lead, with a weekly 30-minute review.
-7. Success measures, reviewed monthly: share of setup answers already known for a repeat app (target 70%), time from an app change to every affected customer being fixed, and repeat-problem rate.
+6. Owner: the Copilot PM plus one app-knowledge lead, with a weekly 30-minute review.
+7. Success measures, reviewed monthly: share of setup answers already known for a repeat app (target 70%) and for an unseen app (target 40%), time from an app change to every affected customer being fixed, and repeat-problem rate.
 
 ## Context Connectivity
 
@@ -160,14 +160,15 @@ Triggers 3 to 5 and 7 go to the user or owner. The others can go to our payment 
 | DPIA on file | Unverified | _To be named_ | |
 
 ### What breaks at 10x
-**Support and connectors break first.** Engineer review no longer limits growth, but non-technical users need help, and every app we support keeps changing.
+**Support and app records break first.** Engineer review no longer limits growth, but non-technical users need help, and every long-tail app we support keeps changing without telling us.
 
 | Trigger | Response |
 |---------|----------|
 | Support passes 1 hour per customer per month | Find the step causing it and fix that before adding customers |
 | Fewer than 80% finish setup alone | Same |
-| One app causes more than 20% of pauses | Rebuild its connector, or move customers to the hosted page |
-| An app has fewer than 10 customers and changes often | Offer the widget instead of keeping a connector |
+| One app causes more than 20% of pauses | Rebuild its shared record, or move customers to the hosted page |
+| An app has fewer than 10 customers and changes often | Use the widget and bill-list upload instead of reading the app directly |
+| An app reaches hundreds of our customers | Ask its vendor to embed payments as a partner. The Copilot is for apps too niche for that |
 | A live problem outside business hours | Payments stay paused until someone looks |
 
 ## Agent Topology

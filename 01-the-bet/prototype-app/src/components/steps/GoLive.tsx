@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { AccessState, Detection, Limits, LiveState, Memory, Platform, Setup } from "../../types";
-import { COMPANY, OWNER, PRICING, REQUEST_ID, TRIAL_BILLS, appName, formatDay, money } from "../../mock/data";
+import { COMPANY, HERO_APP, OWNER, PRICING, REQUEST_ID, TRIAL_BILLS, appName, formatDay, money } from "../../mock/data";
 import { nextFriday } from "../../mock/dates";
 import { Health } from "../Health";
 import { Button, Card, Check, ProgressList, StepHeader } from "../ui";
@@ -33,7 +33,7 @@ const whole = (n: number) => `$${n.toLocaleString()}`;
 export function GoLive(p: Props) {
   const { detection: d, ready, access, live } = p;
   const turning = p.turnOnShown > 0 && live === "off";
-  const next: Platform = d.kind === "own" ? "QuickBooks Online" : "Our own app";
+  const next: Platform = d.kind === "own" ? HERO_APP : "Our own app";
   const trialTotal = TRIAL_BILLS.reduce((s, b) => s + b.amount, 0);
   return (
     <div className="animate-fade-in">
