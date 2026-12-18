@@ -8,8 +8,14 @@
 
 ### Horizon 1, Ship (0-4 weeks)
 *Prove that non-technical people can do this alone.*
+
 | Initiative | Strategy Component | Why it ships now | Confidence |
 |---|---|---|---|
+| Size the market from our own customer data | Bet | Tests the "Scope" kill criterion: at least 20% of SMB customers (or their volume) run on niche or custom software, and the share is higher among newer customers. | M |
+| Usability test with 10 SMB employees on industry or custom software | Bet | The first test the bet names: 8 of 10 finish setup without help. | M |
+| Eval harness and OpenRouter routing | Margin | Proves the 48-hour model swap (vendor portability is only "Partial" today) and measures the real cost of the small, mid-tier and frontier model mix. | M |
+| Required tests and 360 seeded problems | Contract | The "Accuracy" kill criterion can't be measured without them: zero missed duplicates, bank changes or wrong amounts. | M |
+| Launch policy signed by product, risk and legal (NACHA, money transmission, SOC 2) | Guardrails | The "Policy" kill criterion: signed within 30 days of pilot kickoff, including launches without an engineer and liability. | M |
 | PAC-2 Pick or type your software | Bet | The first step of setup. Nothing can be tested without it. | H |
 | PAC-4 Detect and confirm custom fields | Bet | Custom fields are what make niche and custom apps different. The bet fails if we can't read them. | M |
 | PAC-5 Bill-list upload for apps with no API | Bet | Covers the part of the long tail that has no API. Simple file upload, no new technology. | M |
@@ -33,8 +39,11 @@
 | PAC-33 Ask the Copilot anything | Margin | Support hours are the margin risk (about 1.6 hours a month uses up the fee profit). Chat answers questions so support doesn't have to. | M |
 | PAC-34 Copilot memory of how we pay | Moat | Starts the Preference loop, so the second setup is faster. | M |
 
+**Gate to Horizon 2:** the market sizing, the usability test and the launch policy must all pass. If any fails, stop or reframe.
+
 ### Horizon 2, Validate (1-3 months)
 *Bets. Requires new capabilities or integrations.*
+
 | Initiative | Strategy Component | Hypothesis | Kill Criteria | Confidence |
 |---|---|---|---|---|
 | PAC-3 Start from a shared app record | Moat | Setups on an app we already have a record for need our help much less often than first-time setups. | If by week 6 setups on known apps don't need our help at least 30% less often than first-time setups, we stop. | M |
@@ -44,6 +53,7 @@
 | PAC-25 Limits that grow with clean launches | Guardrails | Clean launches are a safe signal for raising limits automatically. | If by week 8 no single app has reached 50 clean launches, we park it because there is nothing to promote. | M |
 | PAC-30 Everyday changes in plain English | Margin | Users making their own changes justifies the monthly fee without adding support hours. | If by week 6 fewer than 30% of live customers make a change, or changes create support tickets, we stop. | M |
 | PAC-37 Free setup, then $99 a month per live setup | Margin | Flat pricing converts, and support stays under the break-even point. | If by week 6 fewer than 50% of pilots who finish setup accept $99 at go-live, or support goes over 1.6 hours per customer per month, we stop and reprice. | M |
+| Rebuild the cost model and get our payment revenue numbers | Margin | The fee still makes money once the $50 cost placeholder is replaced with measured costs, and payment revenue is the larger stream. | If by week 6 the measured cost per live setup is over $70 (fee margin under 30%) and payment revenue doesn't cover the gap, we stop and reprice. | M |
 
 ### Horizon 3, Explore (3-6 months)
 
