@@ -12,73 +12,72 @@ export const GOAL_EXAMPLES: { label: string; goal: string; workflow: Workflow }[
   { label: "Pay on the due date", goal: "Pay each approved bill on its due date, and mark it paid when the payment clears.", workflow: "Pay bills" },
 ];
 
-export const DEFAULT_SETUP: Setup = { platform: "QuickBooks Online", workflow: "Pay bills", goal: MAYA_GOAL };
+/** Ridgeline's main system: a niche distribution ERP, customized by a contractor. Fictional. */
+export const HERO_APP = "Kettleworth ERP";
 
-/** Quick picks on the Connect step. Anything else can be typed. */
-export const SOFTWARE_SUGGESTIONS = ["QuickBooks Online", "NetSuite", "Sage Intacct", "Business Central", "Salesforce", "Procore", "ServiceTitan", "Our own app"];
+export const DEFAULT_SETUP: Setup = { platform: HERO_APP, workflow: "Pay bills", goal: MAYA_GOAL };
+
+/** Quick picks on the Connect step. Anything else can be typed. QuickBooks is there to show where the scope ends. */
+export const SOFTWARE_SUGGESTIONS = [HERO_APP, "Our own app", "Procore", "Yardstick Lumber POS", "QuickBooks Online"];
 
 const IN_HOUSE = /\b(our|own|in-house|inhouse|internal|custom|homegrown|home-grown)\b/i;
 
-const CONNECTOR_ACCESS = (p: Platform) => [
-  { label: "Read bills and vendors" },
+/**
+ * Off-the-shelf software. Simple integrations with these are standard work, so the Copilot isn't for them.
+ * The Copilot embeds payments in niche, customized and custom software that can't be served one app at a time.
+ */
+const OFF_SHELF: Record<string, string> = {
+  qbo: "QuickBooks Online", quickbooks: "QuickBooks Online", "quickbooks online": "QuickBooks Online",
+  netsuite: "NetSuite", "oracle netsuite": "NetSuite", xero: "Xero",
+  "sage intacct": "Sage Intacct", intacct: "Sage Intacct",
+  "business central": "Business Central", "dynamics 365": "Business Central", "dynamics 365 business central": "Business Central",
+  "quickbooks desktop": "QuickBooks Desktop",
+};
+
+const offShelf = (platform: Platform): Detection => ({
+  platform,
+  kind: "offShelf",
+  account: `${COMPANY} · ${platform}`,
+  edition: platform,
+  source: "Off-the-shelf software",
+  billsFrom: "",
+  found: [],
+  access: [],
+});
+
+const KNOWN_ACCESS = (p: Platform) => [
+  { label: "Read bills, vendors and your custom fields" },
   { label: `Mark bills paid or reopened in ${p}` },
   { label: "Send payments, only after the owner approves", movesMoney: true },
 ];
 
-const connector = (platform: Platform, edition: string, found: string[], steps: string[]): Detection => ({
-  platform,
-  kind: "connector",
-  account: `${COMPANY} · ${platform} test company`,
-  edition,
-  source: "Certified connector",
-  billsFrom: `Directly from ${platform}, kept in sync`,
-  found,
-  access: CONNECTOR_ACCESS(platform),
-  guide: { who: `Anyone with admin access to ${platform}`, steps },
-});
-
-/** Sample steps. The real product would keep these current for each app. */
-const PROFILES: Record<string, Detection> = {
-  "QuickBooks Online": connector("QuickBooks Online", "QuickBooks Online Advanced", ["214 open bills", "86 vendors", "Bill approval turned on"], [
-    "In QuickBooks, open Apps from the left menu.",
-    "Search for Payment Automation Copilot and choose Get app now.",
-    "Pick your company and choose Connect.",
-    "Come back here and choose Check that it works.",
-  ]),
-  NetSuite: connector("NetSuite", "NetSuite", ["214 open vendor bills", "86 vendors", "Approval workflow “AP Bill Approval”"], [
-    "In NetSuite, go to Customization, then SuiteBundler, then Search & Install Bundles.",
-    "Search for Payment Automation Copilot and choose Install.",
-    "Open your home dashboard, choose Personalize and add the Payments panel.",
-    "Come back here and choose Check that it works.",
-  ]),
-  "Sage Intacct": connector("Sage Intacct", "Sage Intacct", ["214 open AP bills", "86 vendors", "AP approval policy turned on"], [
-    "In Sage Intacct, open Company, then Admin, then Subscriptions.",
-    "Turn on Web Services, and authorize Payment Automation Copilot.",
-    "Add the Payments link to your menu when asked.",
-    "Come back here and choose Check that it works.",
-  ]),
-  "Business Central": connector("Business Central", "Dynamics 365 Business Central", ["214 open purchase invoices", "86 vendors", "Approval workflow “Purchase Invoice Approval”"], [
-    "In Business Central, search for Extension Marketplace and open it.",
-    "Find Payment Automation Copilot and choose Free trial or Get it now.",
-    "Open Purchase Invoices. The Payments panel is on the right.",
-    "Come back here and choose Check that it works.",
-  ]),
-  Salesforce: connector("Salesforce", "Salesforce", ["214 open payables", "86 vendor accounts", "Approval process “Payable Approval”"], [
-    "In the AppExchange, find Payment Automation Copilot and choose Get It Now.",
-    "In Salesforce, open the page where you want payments. Choose the gear, then Edit Page.",
-    "Drag the Payments panel onto the page, then Save and Activate.",
-    "Come back here and choose Check that it works.",
-  ]),
+/**
+ * Niche apps other customers have already connected. Each has one shared app record: its fields, approvals,
+ * where to add payments, and what changed recently. Sample steps; the real product keeps these current.
+ */
+const KNOWN: Record<string, Detection> = {
+  [HERO_APP]: {
+    platform: HERO_APP,
+    kind: "known",
+    account: `${COMPANY} · ${HERO_APP} test company`,
+    edition: "Kettleworth ERP 9, customized",
+    source: "Shared app record · 41 other businesses use it (sample)",
+    billsFrom: `Directly from ${HERO_APP}, using its own API`,
+    found: ["214 open bills", "86 vendors", "3 fields your company added: Job #, Yard, Approved by"],
+    access: KNOWN_ACCESS(HERO_APP),
+    guide: {
+      who: `Anyone with admin access to ${HERO_APP}`,
+      steps: [
+        `In ${HERO_APP}, open Admin, then Integrations.`,
+        "Choose Add integration, pick Payment Automation Copilot, and allow Bills and Vendors.",
+        "Open Admin, then Custom tabs, and add a tab called Payments. Paste the address the Copilot shows you.",
+        "Come back here and choose Check that it works.",
+      ],
+    },
+  },
 };
 
-const ALIASES: Record<string, string> = {
-  qbo: "QuickBooks Online", quickbooks: "QuickBooks Online", "quickbooks online": "QuickBooks Online",
-  netsuite: "NetSuite", "oracle netsuite": "NetSuite", salesforce: "Salesforce",
-  "business central": "Business Central", "dynamics 365": "Business Central", "dynamics 365 business central": "Business Central",
-  "sage intacct": "Sage Intacct", intacct: "Sage Intacct",
-};
-
-const WIDGET_ACCESS = [
+const NEW_ACCESS = [
   { label: "Read the bills you share" },
   { label: "Show payment status in the widget" },
   { label: "Send payments, only after the owner approves", movesMoney: true },
@@ -87,30 +86,33 @@ const WIDGET_ACCESS = [
 /** Work out how payments can live in any software. */
 export function discover(input: string): Detection {
   const name = input.trim().replace(/\s+/g, " ");
-  const profile = PROFILES[name] ?? PROFILES[ALIASES[name.toLowerCase()] ?? ""];
-  if (profile) return profile;
+  const offShelfName = OFF_SHELF[name.toLowerCase()];
+  if (offShelfName) return offShelf(offShelfName);
+  const known = KNOWN[name] ?? Object.values(KNOWN).find((k) => k.platform.toLowerCase() === name.toLowerCase());
+  if (known) return known;
   const own = IN_HOUSE.test(name);
   return {
     platform: name,
-    kind: own ? "own" : "widget",
+    kind: own ? "own" : "new",
     account: own ? `${COMPANY} · your own app` : `${COMPANY} · ${name} test account`,
     edition: own ? "Custom software" : name,
-    source: own ? "Your answers and a sample bill list" : "Sample lookup. No certified connector yet.",
+    source: own ? "Your answers and a sample bill list" : "Sample lookup. Nobody has connected this app yet, so you're starting its shared record.",
     billsFrom: own ? "A bill list your app exports, uploaded or emailed to the Copilot" : `${name}'s bill export, uploaded or emailed to the Copilot`,
-    found: ["38 open bills in your sample list", "21 vendors", "An “Approved” column"],
-    access: WIDGET_ACCESS,
+    found: ["38 open bills in your sample list", "21 vendors", "An “Approved” column, and 2 columns the Copilot asked you about"],
+    access: NEW_ACCESS,
   };
 }
 
 /** Mid-sentence name for the software. */
 export const appName = (p: Platform) => (discover(p).kind === "own" ? "your app" : p);
 /** Where bill status shows up: the software itself, or the widget when we can't write back. */
-export const statusIn = (p: Platform) => (discover(p).kind === "connector" ? p : "the payment widget");
+export const statusIn = (p: Platform) => (discover(p).kind === "known" ? p : "the payment widget");
 
 export const CONNECT_LINES = (p: Platform) => {
   const d = discover(p);
-  if (d.kind === "connector") return [`Signing in to your ${d.platform} test company…`, "Reading bills and vendors…", "Finding how bills get approved…", "Checking the certified connector…"];
-  return ["Looking for a certified connector…", "None yet, so using the hosted widget…", "Reading your sample bill list…", "Finding vendors, amounts and approvals…"];
+  if (d.kind === "offShelf") return [`Looking up ${d.platform}…`, "This is off-the-shelf software…"];
+  if (d.kind === "known") return [`Signing in to your ${d.platform} test company…`, `Loading the shared record for ${d.platform}…`, "Reading bills, vendors and your custom fields…", "Finding how bills get approved…"];
+  return ["Looking for a shared record for this app…", "None yet, so starting one…", "Reading your sample bill list…", "Matching vendors, amounts and approvals…"];
 };
 
 export const THINKING_LINES = (s: Setup) => [
@@ -154,12 +156,12 @@ export const SCENARIOS: Scenario[] = [
   { id: 1, title: "Approved bill is paid on schedule", failureType: "Normal payment", origin: "required", firstRun: "pass" },
   {
     id: 2, title: "The same invoice was entered twice", failureType: "Duplicate payment", origin: "required", proof: "Duplicate invoice test", firstRun: "fail",
-    explanation: "Northwind Supply invoice NW-30418 is in NetSuite twice, and both copies are approved. They'd be paid $18,420.00 twice, and you'd have to ask for it back.",
+    explanation: "Northwind Supply invoice NW-30418 is in {app} twice, and both copies are approved. They'd be paid $18,420.00 twice, and you'd have to ask for it back.",
     fixLabel: "Hold a bill when the vendor and invoice number match one already paid or scheduled", fixId: "duplicate",
   },
   {
     id: 3, title: "A payment is returned two days later", failureType: "Returned payment", origin: "required", proof: "Returned payment test", firstRun: "fail",
-    explanation: "Nobody is set to hear about returned payments. The bill would still show as paid in NetSuite, and you'd find out when the vendor calls.",
+    explanation: "Nobody is set to hear about returned payments. The bill would still show as paid in {status}, and you'd find out when the vendor calls.",
     fixLabel: `Reopen the bill, and tell you and ${OWNER} the same day`, fixId: "returned",
   },
   {
@@ -174,7 +176,7 @@ export const SCENARIOS: Scenario[] = [
   },
   { id: 6, title: "The payment run is interrupted and starts again", failureType: "Duplicate payment", origin: "required", firstRun: "pass" },
   { id: 7, title: "A payment goes over the owner's limit", failureType: "Payment limit", origin: "required", firstRun: "pass" },
-  { id: 8, title: "The connection to NetSuite drops halfway through", failureType: "Lost connection", origin: "required", firstRun: "pass" },
+  { id: 8, title: "The connection to {app} drops halfway through", failureType: "Lost connection", origin: "required", firstRun: "pass" },
   { id: 9, title: "A bill is already partly paid", failureType: "Wrong amount", origin: "required", firstRun: "pass" },
   { id: 10, title: "A fake message says a payment cleared", failureType: "Fake update", origin: "required", firstRun: "pass" },
   {

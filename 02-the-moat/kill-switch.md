@@ -18,15 +18,15 @@
 Move more work to the cheaper model. Safety checks don't change. With a flat $99 price, we absorb the cost, so margin takes the hit.
 
 ## If [primary vendor] ships a competing product:
-A chat assistant could start payments for SMBs. It wouldn't have our payment network, tested connectors, owner limits or monitoring. Let assistants call our setup so we still handle the money, and switch providers if needed.
+A chat assistant could read a niche app and start payments for SMBs. It wouldn't have our payment network, shared app records, owner limits or monitoring. Let assistants call our setup so we still handle the money, and switch providers if needed.
 
 ## App Dependency
-Models aren't the only dependency. We also rely on the apps we embed in.
+Models aren't the only dependency. We also rely on the niche and custom apps we embed in. There are many of them, each with few of our customers, and most don't tell anyone before they change.
 
 | Dependency | Risk | Action |
 |------------|------|--------|
-| A connected app changes a field or menu | H: it will happen often | Check each app before every run, pause and ask the user |
-| An app vendor limits or removes our connector | M | Move those customers to the hosted page |
+| A connected app changes a field or menu | H: it will happen often, with no notice | Check each app before every run, pause and ask the user, then update the app's shared record for everyone on it |
+| An app vendor closes its API or adds its own payments | M | Move those customers to the hosted page and bill-list upload |
 | An app blocks embedded pages | M | Offer a link instead |
 
 ## Data Terms

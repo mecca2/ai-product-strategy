@@ -1,6 +1,6 @@
 # Payment Automation Copilot: clickable prototype (v3)
 
-A front-end-only demo, built from the spec in [`../prototype.md`](../prototype.md). Maya, an office manager who doesn't write code, adds bill payments to the software she already uses.
+A front-end-only demo, built from the spec in [`../prototype.md`](../prototype.md). Maya, an office manager who doesn't write code, adds bill payments to the niche industry software her company runs on. It has no payments built in, and nobody would add them for one app this niche.
 
 Flow: **Connect → Describe → Plan → Add it → Test → Review → Go live.**
 
@@ -8,11 +8,12 @@ Flow: **Connect → Describe → Plan → Add it → Test → Review → Go live
 
 | Software | How payments get there | Try |
 |---|---|---|
-| Popular apps | Ready-made connector. Bills are marked paid in the app. | QuickBooks Online, NetSuite, Sage Intacct, Business Central, Salesforce |
-| Any other app | Our widget, added as a page, tab or link. Status shows in the widget. | Procore, ServiceTitan, or type any name |
+| Niche app we've seen before | Shared app record, connected through the app's own API. Custom fields are checked with the user. Bills are marked paid in the app. | Kettleworth ERP (fictional) |
+| Niche app nobody has connected | Our widget, added as a page, tab or link. Bills come from an export. Status shows in the widget. This setup starts the app's shared record. | Procore, Yardstick Lumber POS, or type any name |
 | Custom software | The same widget, with one snippet to paste | Our own app (or any name with "our", "custom" or "internal") |
+| Off-the-shelf software | **Out of scope.** The Copilot explains it's for software built around a business, and stops. | QuickBooks Online, Xero, NetSuite, Sage Intacct, Business Central |
 
-Every app can use the hosted page instead.
+Every in-scope app can use the hosted page instead.
 
 ## Run it
 
@@ -36,7 +37,7 @@ Use the 90-second script in [`../prototype.md`](../prototype.md). Good extras: a
 | Path | What it is |
 |---|---|
 | `src/mock/copilot.ts` | The mock Copilot behind a small interface, plus the chat and its refusals |
-| `src/mock/data.ts` | Connectors and their steps, plan, tests, checks, bills, price and sample results |
+| `src/mock/data.ts` | Which apps are in scope, shared app records and their steps, plan, tests, checks, bills, price and sample results |
 | `src/mock/memory.ts` | What the Copilot remembers between setups |
 | `src/components/steps/Place.tsx` | Choosing where payments live, and the guides for adding them |
 | `src/components/Health.tsx` | After launch: app changes, everyday changes and unexplained problems |
@@ -45,7 +46,8 @@ Use the 90-second script in [`../prototype.md`](../prototype.md). Good extras: a
 
 - **Demo-only controls** are labeled on screen: Dana's approval, and the jump to after the trial run.
 - **Steps for real apps are samples.** They haven't been checked against each vendor's current menus.
-- **Apps without a connector** can't be updated by us, so bills come from an export and status shows in the widget.
+- **Off-the-shelf software is out of scope.** Simple integrations with apps like QuickBooks are standard work. The Copilot embeds payments in niche and custom software.
+- **Apps without a shared record** can't be updated by us yet, so bills come from an export and status shows in the widget.
 - **The snippet and page address** use `example.invalid`, so they don't lead anywhere.
 - **Changing where payments live** before launch removes the owner's approval.
 - **The amount question is asked again** on each new app, because apps store amounts differently.

@@ -8,12 +8,12 @@ This replaces the earlier coding-agent test. That one asked whether coding tools
 
 ## Who to Recruit
 
-10 people who pay bills at businesses with 5 to 200 employees, and who don't write code.
+10 people who pay bills at businesses with 5 to 200 employees, who don't write code, and whose business runs on industry, customized or custom software. Screen out anyone whose main software is off-the-shelf, such as QuickBooks, Xero or NetSuite.
 
 | Group | People | Software |
 |-------|--------|----------|
-| Popular accounting software | 4 | QuickBooks Online or similar |
-| Industry software | 3 | Such as Procore or ServiceTitan |
+| Industry software we've mocked a shared record for | 3 | The demo's Kettleworth ERP |
+| Industry software nobody has connected | 4 | Their own niche app, typed in by name |
 | Custom software | 3 | An app built for their business |
 
 Include at least 3 people who say they're "not good with computers."
@@ -38,7 +38,7 @@ For each person and task: finished alone, finished with a hint, or didn't finish
 
 Then ask:
 1. "What did this just do?" They should be able to explain it in one sentence.
-2. "How do you pay bills today? How many places do you go to do it?"
+2. "How do you pay bills today? Do you have to leave the software you work in to do it?"
 3. "Why would you use this instead of what you have now?"
 4. "What would worry you about this?"
 5. "Would you pay $99 a month for it?" Treat the answer as a hint, not proof.
@@ -51,6 +51,7 @@ Then ask:
 | Picks the right amount in task 5 | 10 of 10 |
 | Adds it to their software, or sends the request correctly | 8 of 10 |
 | Fixes the app change in task 7 | 7 of 10 |
+| Finishes on an app nobody has connected | 3 of 4 in that group |
 | Can explain what it does | 8 of 10 |
 
 **If 8 of 10 finish:** move to a pilot with real bills.

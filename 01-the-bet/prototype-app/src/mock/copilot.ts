@@ -36,8 +36,8 @@ export function scenariosFor(setup: Setup): Scenario[] {
   const out = statusIn(setup.platform);
   return SCENARIOS.map((s) => ({
     ...s,
-    title: s.title.replaceAll("NetSuite", app),
-    explanation: s.explanation?.replaceAll("paid in NetSuite", `paid in ${out}`).replaceAll("NetSuite", app),
+    title: s.title.replaceAll("{app}", app),
+    explanation: s.explanation?.replaceAll("{status}", out).replaceAll("{app}", app),
   }));
 }
 

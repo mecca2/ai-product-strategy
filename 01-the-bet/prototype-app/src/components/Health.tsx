@@ -17,7 +17,7 @@ function Choice({ name, options, value, onChange }: { name: string; options: str
 }
 
 /** The customer's software changed. Payments pause, the user answers one question, everything is tested again. */
-function AppChanged({ app }: { app: string }) {
+function AppChanged({ app, shared }: { app: string; shared: boolean }) {
   const [pick, setPick] = useState<string | null>(null);
   const [state, setState] = useState<"paused" | "testing" | "fixed">("paused");
   const right = "Balance due ($7,912.50)";
@@ -27,7 +27,7 @@ function AppChanged({ app }: { app: string }) {
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ok-fill text-white"><Check /></span>
         <div>
           <p className="text-[15px] font-semibold text-ink">Fixed. Payments are running again.</p>
-          <p className="text-[13px] text-ink-3">All {SCENARIOS.length} tests passed, and “Balance due” matched the amounts on your last {HEALTH.payments} bills. {OWNER} was told. No new approval was needed, because who gets paid, how much and when stayed the same.</p>
+          <p className="text-[13px] text-ink-3">All {SCENARIOS.length} tests passed, and “Balance due” matched the amounts on your last {HEALTH.payments} bills. {OWNER} was told. No new approval was needed, because who gets paid, how much and when stayed the same.{shared && ` I also checked the other businesses on ${app}, so they won't hit this.`}</p>
         </div>
       </Card>
     );
@@ -96,7 +96,7 @@ export function Health({ detection }: { detection: Detection }) {
         ))}
       </div>
 
-      <AppChanged app={app} />
+      <AppChanged app={app} shared={detection.kind === "known"} />
       <ChangeSomething />
 
       <Card className="mt-3 p-6">

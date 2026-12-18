@@ -1,4 +1,4 @@
-/** Any software the customer uses. Some have a certified connector; anything else gets the widget. */
+/** The software a business runs on. The Copilot embeds payments in niche, customized and custom software. */
 export type Platform = string;
 export type Workflow = "Pay bills" | "Collect payments";
 
@@ -9,11 +9,12 @@ export interface Setup {
 }
 
 /**
- * connector: we have a ready-made, certified connector.
- * widget: other software. The hosted widget is added as a page, tab or link.
+ * offShelf: off-the-shelf software such as QuickBooks. Out of scope: simple integrations there are standard work.
+ * known: a niche app other customers have already connected. A shared app record means most answers are known.
+ * new: a niche app nobody has connected yet. The Copilot works out its bills from an export or its API.
  * own: software the company built or had built for it.
  */
-export type AppKind = "connector" | "widget" | "own";
+export type AppKind = "offShelf" | "known" | "new" | "own";
 
 /** What the Copilot learns about the connected software. */
 export interface Detection {
@@ -26,7 +27,7 @@ export interface Detection {
   billsFrom: string;
   found: string[];
   access: { label: string; movesMoney?: boolean }[];
-  /** Connector only: who adds it, and the steps. */
+  /** Known apps only: who adds it, and the steps. */
   guide?: { who: string; steps: string[] };
 }
 

@@ -14,14 +14,14 @@ interface Props {
 }
 
 const WAYS: { title: string; body: string; example: string }[] = [
-  { title: "Built into popular software", body: "We have a ready-made connector. An admin turns it on, and payments appear inside the software.", example: "QuickBooks Online, NetSuite, Sage Intacct" },
-  { title: "Added to any other software", body: "We give you a payment widget and show you where to put it: a page, a tab or a link.", example: "Procore, ServiceTitan, most business apps" },
-  { title: "Added to your own app", body: "The same widget goes into software built just for you. One small snippet, added once.", example: "Custom portals and internal tools" },
+  { title: "Industry software", body: "Apps built for your trade, often with fields added just for you. The Copilot reads them and keeps up as they change.", example: "Distribution, construction, field service, lumber yards" },
+  { title: "Software built for you", body: "Your own app or portal. The Copilot works from a bill list it exports, and adds payments with one small snippet.", example: "Custom portals and internal tools" },
+  { title: "Not for off-the-shelf apps", body: "Simple integrations with popular software are standard work. The Copilot is for software built around your business.", example: "QuickBooks, Xero, NetSuite, Sage Intacct" },
 ];
 
-const KIND: Record<AppKind, { label: string; title: string }> = {
-  connector: { label: "Ready-made connector", title: "Good news: this one is ready to go" },
-  widget: { label: "Payment widget", title: "You can add payments with our widget" },
+const KIND: Record<Exclude<AppKind, "offShelf">, { label: string; title: string }> = {
+  known: { label: "Shared app record", title: "Good news: we've connected this app before" },
+  new: { label: "New app", title: "You'll be the first to connect this app" },
   own: { label: "Payment widget", title: "You can add payments to your own app" },
 };
 
@@ -30,7 +30,7 @@ export function Connect({ platform, onPlatform, progress, shown, connecting, det
   return (
     <div className="animate-fade-in">
       <StepHeader eyebrow="Step 1 · Connect" title="Where do you want to pay bills?">
-        Pick the software you already work in. The Copilot adds payments there, so you can stop jumping between systems.
+        Pick the industry or custom software you run the business on. The Copilot builds payments into it, so you can pay without leaving your work.
       </StepHeader>
 
       <Card className="p-7">
@@ -42,7 +42,7 @@ export function Connect({ platform, onPlatform, progress, shown, connecting, det
               value={platform}
               disabled={connecting}
               onChange={(e) => onPlatform(e.target.value)}
-              placeholder="QuickBooks, Procore, our own app…"
+              placeholder="Your industry software, or our own app…"
               autoComplete="off"
               className="h-12 min-w-0 flex-1 rounded-[14px] bg-black/[0.04] px-4 text-[17px] tracking-[-0.015em] text-ink transition-shadow placeholder:text-ink-4 focus:bg-white focus:shadow-[0_0_0_3px_rgb(0_113_227/0.35)] focus:outline-none disabled:opacity-60"
             />
@@ -84,7 +84,19 @@ export function Connect({ platform, onPlatform, progress, shown, connecting, det
         </div>
       )}
 
-      {detection && (
+      {detection?.kind === "offShelf" && (
+        <Card className="animate-fade-in mt-5 p-7">
+          <p className="text-[22px] font-semibold tracking-[-0.02em] text-ink">The Copilot isn't built for {detection.platform}</p>
+          <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-ink-2">
+            {detection.platform} is off-the-shelf software, and simple integrations with it are standard work. The Copilot is for embedding payments in software built around your business: your industry system, or an app made just for you.
+          </p>
+          <p className="mt-3 max-w-[60ch] text-[13px] text-ink-3">
+            If you also run the business on one of those, pick it above.
+          </p>
+        </Card>
+      )}
+
+      {detection && detection.kind !== "offShelf" && (
         <div className="animate-fade-in mt-5">
           <Card className="overflow-hidden">
             <div className="flex items-start justify-between gap-4 p-7">
@@ -108,8 +120,11 @@ export function Connect({ platform, onPlatform, progress, shown, connecting, det
                 <dd className="mt-1 space-y-1 text-[14px] text-ink">{detection.access.map((a) => <p key={a.label}>{a.label} {a.movesMoney && <MovesMoneyTag />}</p>)}</dd>
               </div>
             </dl>
-            {detection.kind !== "connector" && (
-              <p className="border-t border-hairline px-7 py-4 text-[13px] text-ink-3">The Copilot can't update {appName(detection.platform)} directly yet, so you'll see what's paid in the widget and can download it.</p>
+            {detection.kind === "known" && (
+              <p className="border-t border-hairline px-7 py-4 text-[13px] text-ink-3">Most of the setup is already known from other businesses on {detection.platform}. Your custom fields are new, so the Copilot will check them with you.</p>
+            )}
+            {detection.kind !== "known" && (
+              <p className="border-t border-hairline px-7 py-4 text-[13px] text-ink-3">The Copilot can't update {appName(detection.platform)} directly yet, so you'll see what's paid in the widget and can download it. What it learns here helps the next business on this app.</p>
             )}
           </Card>
           <div className="mt-7 flex justify-end"><Button onClick={onNext} className="px-5 py-2.5 text-[14px]">Continue</Button></div>
