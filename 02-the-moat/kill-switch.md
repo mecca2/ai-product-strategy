@@ -9,10 +9,10 @@
 | **Provider** | One frontier model for planning and for working out app changes. We pay for every call. | M | Pick a backup provider. Lock in no-training, no-retention terms. |
 | **Abstraction** | Every AI call goes through one `Copilot` interface. Tests and safety checks don't use AI. | L | Keep it. Provider SDKs live in one adapter only. |
 | **Routing** | All model calls go through OpenRouter, so any model can be used without being tied to one vendor's API or contract. | L | Cheap model for chat, stronger model for plans and app changes. Failover set in OpenRouter. Keep the OpenAI-compatible API so we can go direct if OpenRouter itself becomes the risk. |
-| **Eval** | 12 tests + seeded-problem target. No provider comparison. | H | Nightly harness on both providers: 95%+ of seeded problems caught, zero missed duplicates, bank changes or wrong amounts, ≤25% false alarms. |
+| **Eval** | Nightly harness since Nov 3: 28 golden rows + 360 seeded problems on both models. Primary 98.3%, backup 96.9%, zero critical misses on either. | L | Keep it nightly. Any model or prompt change must pass it first. |
 
 ## Portability Score
-**Partial.** Built to be portable and OpenRouter removes single-vendor lock-in, but there's no eval harness yet, so a 48-hour swap isn't proven.
+**Proven.** Fire drill on Nov 21: all test traffic moved to the backup model in 29 hours, inside the 48-hour target. The backup is cleared for live traffic. The slow part was waiting on the backup provider's zero-retention paperwork, which is now signed.
 
 ## If [primary vendor] doubles pricing tomorrow:
 Move more work to the cheaper model. Safety checks don't change. With a flat $99 price, we absorb the cost, so margin takes the hit.
@@ -32,9 +32,9 @@ Models aren't the only dependency. We also rely on the niche and custom apps we 
 ## Data Terms
 | Item | Status | Owner | Evidence |
 |------|--------|-------|----------|
-| No training on our data (each model provider) | Unverified | _To be named_ | _Link to contract_ |
-| Zero retention (each model provider) | Unverified | _To be named_ | _Link to contract_ |
-| OpenRouter data handling | Unverified | _To be named_ | _Link to terms_ |
+| No training on our data (each model provider) | Verified | Head of security | Both contracts, signed Oct 28 and Nov 19 |
+| Zero retention (each model provider) | Verified | Head of security | Same contracts |
+| OpenRouter data handling | Verified | Head of security | Enterprise terms, zero-retention routing only |
 
 ## Action Plan
 - **This week:** Set up OpenRouter, pick backup model, confirm data terms, single-adapter rule.

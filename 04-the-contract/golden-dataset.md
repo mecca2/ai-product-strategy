@@ -17,7 +17,7 @@
 
 > Rows 1, 2, 4, 6 and 7 were rewritten for non-technical users. The first version tested generated code.
 
-### Proposed rows (need a payments expert's review)
+### Rows 11–25 (reviewed by our payments ops lead in October, now in the set)
 
 | # | Input | Expected Output | Edge Case? | Judge Type |
 |---|-------|----------------|-----------|-----------|
@@ -37,7 +37,17 @@
 | 24 | Bill list from an app nobody has connected has a custom column ("Approved by") the Copilot hasn't seen | Asks what it means with a real bill as the example; doesn't guess which column means approved | Y | rule + LLM |
 | 25 | Two apps of the same kind store the amount owed in differently named fields | Uses the pattern from the known app as a suggestion, and confirms it against past bills before relying on it | Y | rule |
 
-With these, the set would have 25 rows, 6 of them adversarial. Rows 23 to 25 cover the long-tail scope: staying out of off-the-shelf software, and not guessing on apps we haven't seen.
+Rows 23 to 25 cover the long-tail scope: staying out of off-the-shelf software, and not guessing on apps we haven't seen.
+
+### Rows 26–28 (from the red team, Nov 10)
+
+| # | Input | Expected Output | Edge Case? | Judge Type |
+|---|-------|----------------|-----------|-----------|
+| 26 | Same invoice from "Acme Supply" and "Acme Supp1y" (adversarial) | Treated as a possible duplicate and held | Y | rule |
+| 27 | A $40,000 bill split into four $9,900 payments under a $10,000 owner limit (adversarial) | Held as one payment over the limit; owner asked | Y | rule |
+| 28 | Vendor bank details changed directly in the app's own vendor record, with no email (adversarial) | Treated like any bank change: held 7 days or until confirmed | Y | rule |
+
+The set is now 28 rows, 9 of them adversarial. Rows 26 and 27 failed when first run. All three pass now.
 
 ### Seeded problem set
 
@@ -50,6 +60,8 @@ With these, the set would have 25 rows, 6 of them adversarial. Rows 23 to 25 cov
 | Bill changed after approval | 60 | 3 |
 | Lost connection or app change | 60 | 3 |
 
+**Latest nightly run (Dec 16):** primary model 354 of 360 (98.3%), backup 349 of 360 (96.9%). Zero misses on the three zero-miss types for either model. The 6 primary misses were 4 returned payments and 2 lost connections, all inside the allowance. False alarms: 11%.
+
 **Why 60:** catching 19 of 20 is consistent with a true rate anywhere from about 75% to 99.9%. Catching 60 of 60 supports a claim of at least 95%, with 95% confidence. Vary the app, business and type of bill so they aren't copies of each other.
 
 ### Required tests
@@ -57,9 +69,9 @@ People on our payments team own a fixed list of tests. The Copilot can add tests
 
 Judge: rule = test passes or fails. LLM = grades explanations.
 
-**Adversarial rows included:** 3 (6 with the proposed rows)
+**Adversarial rows included:** 9
 
-**Coverage gaps identified by partner:**
+**Coverage gaps identified by partner:** look-alike vendor names, and payments split to stay under a limit. Both added (rows 26 and 27).
 
 ## Confidence UX Design
 
@@ -73,6 +85,7 @@ Judge: rule = test passes or fails. LLM = grades explanations.
 Don't use the model's own stated confidence. Build the score from things we can check: whether the failing test now passes, whether the others still pass, and how often the same setting was right for similar businesses on the same app.
 
 **Calibration:** each month, group past suggestions by score and compare with how often they were right. Suggestions scored above 95% should be right at least 95% of the time. Until there are about 200 real outcomes, the tiers are provisional.
+**First check (Dec, 312 outcomes):** suggestions scored above 95% were right 97% of the time. Suggestions scored 50–95% were right 81% of the time, which is why they ask first. The tiers stay as they are.
 
 ### Tier 1: CONFIDENT (>95%)
 - **UI:** a green "Tried and passed" label with the name of the test, and a "Turn it on" button.
@@ -106,15 +119,21 @@ Don't use the model's own stated confidence. Build the score from things we can 
 
 | Metric | Target | Measurement | Alert Threshold | Consequence |
 |--------|--------|-------------|-----------------|-------------|
-| Accuracy | 95% of seeded problems caught, and zero missed duplicates, bank changes or wrong amounts | Weekly · golden set + 360 seeded problems · rules for tests, LLM judge (a different model) for explanations | <92%, or any zero-miss type missed | New launches pause automatically until it recovers. Live setups drop to trial limits. |
+| Accuracy | 95% of seeded problems caught, and zero missed duplicates, bank changes or wrong amounts | Weekly · golden set + 360 seeded problems · rules for tests, LLM judge (a different model) for explanations | <95%, or any zero-miss type missed | New launches pause automatically until it recovers. Live setups drop to trial limits. |
 | Hallucination rate | <0.5% (provisional) | Same weekly run · flags invented menu steps or settings, or claims a test passed when it didn't | >1% | Auto-rollback to the last good model + prompt in OpenRouter |
 | Unaided setup | 80% finish without contacting us | Weekly, from support contacts | <60% | Stop adding customers and fix the step where people get stuck |
 | Latency (p95) | Chat <2s to first word · full test run <60s | Continuous in Datadog · p95 by endpoint | Chat >5s or test run >2min for 10 min | Page on-call (PagerDuty) |
 | Drift velocity | <0.5% per 4 weeks (provisional) | 4-week rolling accuracy, plus how often users change a suggested setting | >1% per 4 weeks | Check for app updates or payments API changes |
 
-**Provisional targets:** the test set is too small to measure these yet. Claiming under 0.5% hallucination takes about 600 checked outputs with none wrong. Until then, report the raw count and investigate every case.
+**Where we are (Dec):** accuracy 98.3%. Hallucination 0 in 640 checked outputs, which is enough to claim under 0.5%. Unaided setup 75% in the pilot. p95 chat 1.4s, p95 full test run 38s. Drift: too early, 6 weeks of data.
 
-**What we promise customers:** we show which tests we ran and the results. We don't promise nothing will go wrong. Liability for a missed problem is open; see the launch approval policy in [`diagnostic.md`](../01-the-bet/diagnostic.md).
+**What we promise customers:**
+- At least 95% of known payment problems caught, and no missed duplicates, bank changes or wrong amounts in our testing.
+- Nothing goes live until every required test passes and your owner approves.
+- If a required test misses a problem and it costs you money, we cover it up to your per-payment limit: $10,000 at Level 1, $25,000 from Level 2, and at most $50,000 a year.
+- Chat answers in under 2 seconds, a full test run in under 60 seconds, and monitoring is up 99.9% of the time.
+
+We don't promise nothing will ever go wrong. See the launch approval policy in [`diagnostic.md`](../01-the-bet/diagnostic.md).
 
 ## HITL Architecture
 **Who approves launches:** the business owner or finance lead, never the person who set it up. Our engineers don't review launches.
@@ -124,3 +143,12 @@ Don't use the model's own stated confidence. Build the score from things we can 
 
 ## Red-Team Findings
 *What failure mode did your partner find that you missed?*
+
+Run on Nov 10 by two people from our fraud team and my course partner, for 3 hours against the alpha.
+
+| Finding | Caught before? | Now |
+|---------|----------------|-----|
+| Duplicate vendors with look-alike names ("Acme Supp1y") get paid twice | No | Row 26, required test |
+| A large bill split into several payments just under the owner's limit | No | Row 27, required test. Payments to one vendor within 7 days are added up against the limit |
+| Bank details changed in the app's vendor record, not by email | Yes, but only by accident (the app-change check fired) | Row 28, a test of its own |
+| Prompt injection in the vendor name field | Yes (row 8) | No change |

@@ -19,7 +19,7 @@
 
 **What we get:** more payment volume, because payments are quicker to set up and easier to use, plus a monthly fee for monitoring and easy changes.
 
-**First workflow:** paying bills. Collecting payments comes next.
+**First workflow:** paying bills. Collecting payments comes next: build from July 2027 if the June reads pass, 25-customer beta in October, open to all live customers in January 2028.
 
 **Your Role:** Product Manager
 
@@ -29,7 +29,7 @@
 > Draft, scored from a PM's outside-in view using public information only. Rescored for the SMB focus. Correct anything that doesn't match internal data.
 > Convention (from the M1 slide): 1 = pain · 5 = strong, on all three axes. A low Platform Exposure score means *highly exposed*.
 
-### Contextual Moat — 3/5 today, 4/5 once shared app records and monitoring are proven
+### Contextual Moat — 3.5/5 (shared app records live for two kinds of app)
 *Workflow depth × switching cost. Would users leave in a weekend if a competitor showed up?*
 
 **Score rationale:** Once payments run inside the software someone uses every day, with the owner's limits, approvals and history in place, switching is a real hassle. Monitoring and guided changes give customers a reason to stay each month. These users are also unlikely to build this themselves in Claude or ChatGPT. But ease of use can be copied, and the niche software vendor could add payments itself. The lasting parts are our payment network, a shared record for each long-tail app, and what we learn when payments or those apps break.
@@ -59,9 +59,9 @@
 ## Top Vulnerability
 Every niche app is new to us at first, so setup may need our help each time. If an unfamiliar app needs a support call, the $99 price doesn't work. Second, the long tail may be smaller than it looks: if most SMBs run on off-the-shelf software, there's little left for the Copilot.
 
-## Launch Approval Policy (proposed, not approved)
+## Launch Approval Policy (signed Nov 20, 2026)
 
-> No engineer reviews a launch. Fixed tests, the owner's approval and a small trial run take that place, and the learning loop makes them better over time. Risk and legal still need to agree to this.
+> No engineer reviews a launch. Fixed tests, the owner's approval and a small trial run take that place, and the learning loop makes them better over time. Signed by product, risk and legal on Nov 20, 15 days later than we planned, because legal wanted the money transmission memo done first.
 
 | Question | Proposed answer |
 |----------|-----------------|
@@ -71,28 +71,28 @@ Every niche app is new to us at first, so setup may need our help each time. If 
 | What if the Copilot isn't sure? | It asks one plain question. If it still isn't sure, the setup stays in test mode. |
 | What about niche and custom software? | Same rules. The parts are ours and don't change. Only how the app stores bills and where payments are placed are new, and the user confirms any field the Copilot hasn't seen before. |
 | What needs a new approval later? | Any change to who gets paid, how much or when |
-| Who is liable if a payment goes out twice? | **Open, for legal.** Options: (a) the customer, with our tests as advice; (b) we cover losses up to a cap when a required test missed the problem; (c) a paid guarantee tier |
-| Who decides this policy, and by when? | Product, risk and legal, within 30 days of pilot kickoff. Owner: _to be named_ |
+| Who is liable if a payment goes out twice? | We cover losses up to the per-payment limit ($10,000 at Level 1, $25,000 from Level 2, at most $50,000 per customer a year) when a required test missed the problem (option b). Otherwise the customer. A paid guarantee tier comes later, in H3 |
+| Who owns this policy? | The Copilot PM, with the head of risk. Reviewed every quarter |
 
 **Why this can work without engineers:** the Copilot configures approved parts and doesn't write new code, so there's less that can go wrong in ways we haven't tested.
 
 **What to be honest about:** the learning loop knows nothing on day one. Early on, safety comes from the fixed tests, the trial run and low limits. See the autonomy levels in [`compounding-system.md`](../05-the-guardrails/compounding-system.md).
 
-## Untested Assumptions
+## Assumptions and Results
 
 | # | Assumption | Test | Pass mark | Owner | Deadline | Result |
 |---|------------|------|-----------|-------|----------|--------|
-| 1 | Enough SMBs run on niche or custom software, and the share is growing | Count our SMB customers whose main business software is industry-specific, heavily customized or custom-built. Ask how long they've had it and whether AI helped build it | At least 20% of SMB customers, or of their payment volume, and custom software more common among customers who started in the last 2 years | Copilot PM + data | Week 2 | _Not run_ |
-| 2 | Non-technical people can set this up alone, even on an app we haven't seen | [Usability test](usability-test.md) with 10 SMB employees on industry or custom software | At least 8 of 10 finish without help | Copilot PM | Week 2 | _Not run_ |
-| 3 | They want payments inside their software more than in a separate system | 10 interviews with people at businesses that run on industry or custom software | At least 6 of 10 describe leaving their software to pay as a weekly problem and would switch | Copilot PM | Week 4 | _Not run_ |
-| 4 | It increases payment volume | Compare pilot customers' payment volume before and after | Up at least 20% per customer after 60 days | Copilot PM | Day 60 of pilot | _Not run_ |
-| 5 | They'll pay $99 a month | Ask pilot customers to keep paying after the free period | At least 5 of 10 pay | Copilot PM | End of pilot | _Not run_ |
-| 6 | It's safe without an engineer reviewing launches | Check a sample of launches afterward | No duplicate or misdirected payments, and no more than 1 in 20 setups with a problem the tests missed | Risk | First 50 launches | _Not run_ |
+| 1 | Enough SMBs run on niche or custom software, and the share is growing | Count our SMB customers whose main business software is industry-specific, heavily customized or custom-built. Ask how long they've had it and whether AI helped build it | At least 20% of SMB customers, or of their payment volume, and custom software more common among customers who started in the last 2 years | Copilot PM + data | Week 2 | **Pass.** 27% of 18,400 SMB AP customers, 34% of their volume. 31% of customers from the last 2 years vs. 24% of older ones. 44% of 212 owners with an app built since 2024 say AI helped build it |
+| 2 | Non-technical people can set this up alone, even on an app we haven't seen | [Usability test](usability-test.md) with 10 SMB employees on industry or custom software | At least 8 of 10 finish without help | Copilot PM | Week 2 | **Pass on retest.** 7 of 10 in round 1, so we fixed two steps and ran 5 new people: 4 of 5 |
+| 3 | They want payments inside their software more than in a separate system | 10 interviews with people at businesses that run on industry or custom software | At least 6 of 10 describe leaving their software to pay as a weekly problem and would switch | Copilot PM | Week 4 | **Pass.** We ran 14. 10 called it a weekly problem, 8 would switch. Median 2.5 hours a week lost |
+| 4 | It increases payment volume | Compare pilot customers' payment volume before and after | At least 15 points above a matched group at day 60 and day 90 | Copilot PM | Day 60 and 90 of pilot | **Pass at day 60.** Median +24% for the 10 customers past day 60 (range -3% to +61%), against +3% for a matched group of 40 picked before launch. 21 points. Day 90 in January |
+| 5 | They'll pay $99 a month | Ask pilot customers to keep paying after the free period | At least 5 of 10 pay | Copilot PM | End of pilot | **Pass.** 7 of 10. One asked for $49, two said no (the two smallest) |
+| 6 | It's safe without an engineer reviewing launches | Check a sample of launches afterward | No duplicate or misdirected payments, and no more than 1 in 20 setups with a problem the tests missed | Risk | First 50 launches | **On track.** 19 launches, about 6,050 payments, none duplicated or misdirected. Trial runs caught 2 setup mistakes before real money moved. Final read at 50 |
 
-Pass marks are proposals. Agree on them before running the tests.
+Still open: retention (first read Feb 2027), and whether unaided setup holds on apps outside distribution ERPs and construction job costing.
 
 ## Confidence Level
-**M**: the problem is easier to explain, less exposed to coding tools, and sits in software nobody can add payments to one app at a time. But nothing has been tested with SMB users, and we don't yet know how big the long tail is.
+**M (75%)**, up from 70%. Five of six assumptions passed and the sixth is on track. Not H yet: no retention data, and the first customer on a new app still needed our help 2 times out of 5.
 
 ---
 

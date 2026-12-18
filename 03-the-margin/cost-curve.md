@@ -6,95 +6,98 @@
 
 ## How We Make Money
 
-1. **Payment revenue:** we earn on payments moved, as we do today. The Copilot should bring in volume we can't reach now: payments from businesses that run on niche or custom software and pay some other way today, because payments aren't part of where they work. **This is the larger opportunity, and our own numbers are still needed.**
+1. **Payment revenue:** we earn on payments moved, as we do today. The Copilot should bring in volume we can't reach now: payments from businesses that run on niche or custom software and pay some other way today, because payments aren't part of where they work. **This is the larger opportunity.** Finance's November numbers for this segment: about $0.96 per payment, blended across ACH, check, card and instant. Pilot customers make about 210 payments a month, so roughly $200 a month each today.
 2. **Monthly fee:** $99 per live setup, for monitoring and changes.
 
 A flat price matters. Charging more as customers pay more bills would discourage the volume we want.
 
 ## Cost Model
 
+Measured in the pilot, November. The old version was carried over from when the Copilot wrote code.
+
 | Feature | Complexity | Model tier | Cost/req | Volume % | Weighted |
 |---------|------------|------------|----------|----------|----------|
-| Monitoring and app-change checks | Simple | Small | $0.003 | 65% | $0.002 |
-| Chat, setup help, test explanations, launch summary | Medium | Mid | $0.050 | 20% | $0.010 |
-| Planning, reading an unfamiliar app, and working out app changes | Complex | Frontier | $0.480 | 15% | $0.072 |
-| **Blended** | | | | 100% | **$0.084** |
+| Monitoring and app-change checks | Simple | Small | $0.002 | 74% | $0.0015 |
+| Chat, setup help, test explanations, launch summary | Medium | Mid | $0.040 | 21% | $0.0084 |
+| Planning, first read of an unfamiliar app, working out app changes | Complex | Frontier | $0.380 | 5% | $0.019 |
+| **Blended** | | | | 100% | **$0.029** |
 
-> These rates and shares come from the first version, when the Copilot wrote code. Setting up ready-made parts should need the frontier model less often. Measure it in the pilot.
+Was $0.084. The frontier share fell from 15% to 5% because there's no code to write, and an app with a shared record barely needs the frontier model. A live setup makes about 180 requests a month, so AI is about $5.20 per setup per month.
 
 ## Cascading Strategy
 
 **Triage model:** Haiku-class
 **Frontier model:** Fable 5.2
-**Routing rule:** Small for monitoring, Mid for chat and setup help, Frontier only for plans, first reads of an app nobody has connected, and app changes. An app with a shared record should need the frontier model less.
-**Expected cascade ratio:** 65% / 20% / 15% (to be measured)
+**Routing rule:** Small for monitoring, Mid for chat and setup help, Frontier only for plans, first reads of an app nobody has connected, and app changes.
+**Measured cascade ratio:** 74% / 21% / 5%
 
 ## Pricing Model
 
 **Strategy:** Penetrate. Get payments running inside as many long-tail apps as possible, because every app we learn makes the next customer on it cheaper.
 **Unit:** A live setup per month
 **Current pricing:** API access is free; we earn on payments moved
-**Proposed AI pricing (to be tested):** Free to set up, then $99 a month flat per live setup. Includes monitoring and changes. Normal payment fees still apply.
+**AI pricing (tested in the pilot):** Free for 30 days, then $99 a month flat per live setup. Includes monitoring and changes. Normal payment fees still apply.
 **Model:** subscription plus payment revenue
 
-**What the customer has to believe:** at $30 an hour, $99 pays for itself if it saves about 3.3 hours a month. Check that against real time spent before using it in a pitch.
+**What the customer has to believe:** at $30 an hour, $99 pays for itself if it saves about 3.3 hours a month. Interviewees lost a median 2.5 hours a week (about 11 a month) leaving their software to pay and then recording it.
 
-**What would change this price:** customers won't pay $99, or payment revenue is high enough that charging at all slows growth. Test $99 against free with payments.
+**Willingness to pay:**
+- Pilot: 7 of 10 businesses that reached day 30 paid $99. One asked for $49. Two said no, and they were the two smallest by payment count.
+- Survey of 60 segment customers (price sensitivity, Nov): acceptable range $59–$129, sweet spot around $89–$99.
+- Usability test: 8 of 15 said yes straight away. Treated as a hint only.
+
+**What would change this price:** customers won't pay $99, or payment revenue is high enough that charging at all slows growth. We'll test a $49 tier for businesses under 50 payments a month in H2.
 
 ## What Each Setup Costs Us
 
-We're using **$50 a month as a placeholder**. It's carried over from the first version and needs to be rebuilt.
+**$41 a month per live setup**, measured in November. It replaces the $50 placeholder.
 
-| Cost | Direction after the change | Input needed |
-|------|----------------------------|--------------|
-| AI for setup | Down: no code to write. Higher for an app nobody has connected | Cost per setup, split by new app vs. app with a shared record |
-| Engineer review of launches | Gone | |
-| Customer support | **Up:** users aren't technical | Minutes per customer per month |
-| Keeping app records current | **Up, and the biggest unknown:** thousands of apps, few customers each, so upkeep can't be spread across many customers per app | Cost per app per month, and customers per app. Apps with one customer must cost close to nothing to keep |
-| Monitoring and hosting | Same | Cost per month |
-| Setups that never go live | Same: setup is free, so live customers carry the cost | Share that go live |
-| Losses on mistakes | **New:** depends on the liability decision | Expected loss per setup |
+| Cost | Per live setup per month | Notes |
+|------|--------------------------|-------|
+| AI | $5.20 | About 180 requests at $0.029 |
+| Monitoring and hosting | $3.80 | |
+| Customer support | $18.00 | 0.6 hours in month 2 at $30. Month 1 was 1.8 hours, mostly first-time apps |
+| Keeping app records current | $9.00 | 14 apps. Most of the cost is the first customer on each app |
+| Loss reserve | $5.00 | Covers the $10,000 cap when a required test misses. No claims yet |
+| **Total** | **$41.00** | |
+
+**One-time setup cost:** about $140 for the first customer on an app (frontier reads plus support), and about $22 on an app we already know. Setups that never go live: 1 of 13 in the pilot.
 
 ## Stress Tests
 
 Per live setup per month, on the $99 fee alone. Payment revenue isn't included.
 
-> Assumptions: $50 cost at 1,000 payments a month, half of it AI, and all of it growing with usage. That last part is the worst case, because support and hosting won't grow as fast as payments.
+> AI and monitoring ($9) grow with payments. Support, app records and the reserve mostly don't.
 
 | Scenario | Cost | Profit from the fee | Response |
 |----------|------|---------------------|----------|
-| Baseline | $50 | $49 (49%) | |
-| Inference costs 3x | $100 | -$1 | Reroute to cheaper models |
-| Heaviest segment doubles | $100 | -$1 | Payment revenue covers it at less than a tenth of a cent per payment |
-| Model provider raises prices 50% | $62.50 | $36.50 (37%) | Absorb, or reroute through OpenRouter |
-| One customer makes 10x the payments | $500 | -$401 | Payment revenue covers it at about $0.04 per payment |
-| One extra hour of support ($30) | $80 | $19 (19%) | Fix whatever caused the call |
-| One support hour every week ($130) | $180 | -$81 | The price doesn't work. Setup isn't simple enough. |
+| Baseline | $41 | $58 (59%) | |
+| Inference costs 3x | $51 | $48 (48%) | None needed. AI is a small part of cost |
+| Model provider raises prices 50% | $44 | $55 (56%) | Absorb, or reroute through OpenRouter |
+| One customer makes 10x the payments | $122 | -$23 | Their payment revenue is about $2,000 a month |
+| Support doubles to 1.2 hours | $59 | $40 (40%) | Fix whatever caused the calls |
+| One support hour every week | $153 | -$54 | The price doesn't work. Stop adding customers until setup is simpler |
 
 **What this shows:**
-- **Heavy users are fine if we earn more than about 4 cents per payment.** That's why a flat fee can work, and why our payment revenue figure matters so much.
-- **Support is the real threat.** About 1.6 hours a month of support uses up the whole $49. In the long tail, the first customer on each app is the most likely to call.
+- **Inference cost isn't the risk.** Even 3x leaves a 48% margin.
+- **Heavy users are fine** as long as we earn more than about 1 cent per payment. We earn about 96 cents in revenue, or about 53 cents net.
+- **Support is the real threat.** About 2.5 hours a month uses up the whole $58. Month 1 on a first-time app came close (1.8 hours), so the trigger is to stop adding customers if the monthly average goes over 1 hour.
 
 ## Board One-Pager
 
-Per SMB customer per month. The earlier $18k services comparison is gone, because SMBs were never going to buy that.
+Per pilot customer per month.
 
 | | Today | With the Copilot |
 |---|---|---|
 | Monthly fee | $0 | $99 |
-| Cost to serve | _Needed_ | $50 (placeholder) |
-| Profit from the fee | $0 | $49, about 50% |
-| Payment volume | _Needed_ | Target: up at least 20% |
-| Revenue per payment | _Needed_ | _Needed_ |
-| **Total profit per customer** | Payment revenue | Payment revenue on higher volume, **plus** $49 |
+| Cost to serve | $0 | $41 |
+| Profit from the fee | $0 | $58, about 59% |
+| Payments per month | about 210 | about 254 (+21 points over the matched group) |
+| Revenue per payment | about $0.96 | about $0.96 |
+| Payment revenue | about $200 | about $242 |
+| Net payment margin (about 55%) | about $110 | about $133 |
+| **Extra profit per customer** | | **about $81** ($58 + $23) |
 
-**How to size it:** extra profit per customer = $49 + (today's payment revenue × 20%).
+**At scale:** about 470 paying customers by end of 2027, from an adoption funnel measured on a random slice. Growth after that comes mostly through vendor partners. Built monthly from source-by-source drivers, with churn and the free month, bill pay alone bottoms out at about −$2.7M in 2029 and pays back in 2031. Adding collections from January 2028 (about $230 a month for each customer who turns it on, 40% of customers, one engineer and half a risk analyst) moves the low point to about −$2.6M in 2028 and payback to 2030. The funnel, the P&L and the downside case are in the README under Business impact. A new customer is worth about $168 a month in profit, because all their payments are new to us.
 
-*Example with made-up numbers:* a customer who brings in $100 a month of payment revenue today would add $49 + $20 = $69 a month.
-
-**Net margin shift:**
-- The monthly fee is new recurring revenue, at about 50% margin if the $50 holds.
-- Payment revenue grows without much extra cost.
-- There's no longer a "16x more integrations" target. That came from replacing $18k services projects.
-
-**60-second script:** "Lots of small businesses run on industry software or an app built just for them, and as AI makes building apps easy, we expect many more to build their own. Payments aren't part of it, so they leave their work to pay, and nobody is going to add payments to each of those apps one by one. With the Copilot, the office manager embeds payments in that software in plain English. We make money twice. They send more payments through us, and they pay $99 a month to keep it running as their software changes. It only works if they can do it without calling us, because support is what would eat the margin. So the first thing we're testing is whether 8 out of 10 people can finish setup alone."
+**60-second script:** "Lots of small businesses run on industry software or an app built just for them, and as AI makes building apps easy, we expect many more to build their own. Payments aren't part of it, so they leave their work to pay, and nobody is going to add payments to each of those apps one by one. With the Copilot, the office manager embeds payments in that software in plain English. We make money twice. They send more payments through us, and they pay $99 a month to keep it running as their software changes. In our pilot, volume went up 24%, 7 of 10 paid the fee, and 9 of 12 set it up without calling us. The thing we watch is support on brand-new apps, because that's what would eat the margin."
