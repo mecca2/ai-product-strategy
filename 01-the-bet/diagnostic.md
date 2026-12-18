@@ -13,6 +13,10 @@
 
 **The problem:** the business runs in its industry or custom software, but payments happen somewhere else. People leave their work to pay, then come back to record it. Embedding payments in that software needs a developer most SMBs don't have, and nobody can do it for every niche app one at a time: each has few businesses on it, many are customized, and they change without notice.
 
+**Why now:**
+- **More custom software:** AI has made building software cheap and easy, so SMBs are more likely to build one-off apps to run their business instead of buying off-the-shelf software. We believe custom software will become much more common among SMBs, and each of those apps is one more place where payments aren't built in and nobody else will add them. *(A belief, not yet measured. Assumption 1 below tests it.)*
+- **Setup without a developer:** AI can read an unfamiliar app and turn a plain request into a working setup, so a non-technical employee can do what used to need a developer.
+
 **What we get:** more payment volume, because payments are quicker to set up and easier to use, plus a monthly fee for monitoring and easy changes.
 
 **First workflow:** paying bills. Collecting payments comes next.
@@ -78,7 +82,7 @@ Every niche app is new to us at first, so setup may need our help each time. If 
 
 | # | Assumption | Test | Pass mark | Owner | Deadline | Result |
 |---|------------|------|-----------|-------|----------|--------|
-| 1 | Enough SMBs run on niche or custom software | Count our SMB customers whose main business software is industry-specific, heavily customized or custom-built | At least 20% of SMB customers, or of their payment volume | Copilot PM + data | Week 2 | _Not run_ |
+| 1 | Enough SMBs run on niche or custom software, and the share is growing | Count our SMB customers whose main business software is industry-specific, heavily customized or custom-built. Ask how long they've had it and whether AI helped build it | At least 20% of SMB customers, or of their payment volume, and custom software more common among customers who started in the last 2 years | Copilot PM + data | Week 2 | _Not run_ |
 | 2 | Non-technical people can set this up alone, even on an app we haven't seen | [Usability test](usability-test.md) with 10 SMB employees on industry or custom software | At least 8 of 10 finish without help | Copilot PM | Week 2 | _Not run_ |
 | 3 | They want payments inside their software more than in a separate system | 10 interviews with people at businesses that run on industry or custom software | At least 6 of 10 describe leaving their software to pay as a weekly problem and would switch | Copilot PM | Week 4 | _Not run_ |
 | 4 | It increases payment volume | Compare pilot customers' payment volume before and after | Up at least 20% per customer after 60 days | Copilot PM | Day 60 of pilot | _Not run_ |

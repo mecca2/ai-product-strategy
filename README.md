@@ -26,6 +26,7 @@ The Payment Automation Copilot embeds payments in the software small and mid-siz
 **What we're building, for whom, why now.**
 
 - **Product:** Payments embedded in the software an SMB runs its business on, set up in plain English. Built for niche, customized and custom software that can't be served one app at a time. Simple off-the-shelf integrations, such as QuickBooks, are not what it's for.
+- **Why now:** AI makes it easy for SMBs to build their own one-off business apps, so we believe custom software will become much more common among SMBs, and none of it comes with payments. AI also lets a non-technical employee set payments up without a developer. *(The first is a belief to test.)*
 - **Primary user:** a non-technical employee at a business that runs on niche or custom software, who today leaves that software to make payments somewhere else. The business owner approves. Developers can use it, but we don't design for them first.
 - **First workflow:** paying bills. Collecting payments comes next.
 - **What we get:** more payment volume, plus a monthly fee for monitoring and changes

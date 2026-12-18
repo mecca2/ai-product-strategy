@@ -1,0 +1,184 @@
+Issue key,Issue Type,Summary,Description,Priority,Status,Labels,Component/s,Epic Link,Story Points
+PAC-1,Epic,Connect your business software,Recognize the niche or custom software a business runs on and set up how the Copilot reads it.,Highest,To Do,,Connect,,
+PAC-2,Story,Pick or type the software you run the business on,"As Maya, an office manager who doesn't code, I want to pick my industry or custom software by name, so that payments get built into the system I already work in.
+
+Acceptance criteria:
+- Quick picks and free-text entry
+- Starts in a test environment; no real money moves until the owner approves
+- Shows what the Copilot found, how it gets bills, and what it's allowed to do",Highest,To Do,horizon-1 mvp,Connect,PAC-1,5
+PAC-3,Story,Start from a shared app record for known niche apps,"As Maya, an office manager who doesn't code, I want the Copilot to already know my app if other businesses use it, so that setup is mostly filled in.
+
+Acceptance criteria:
+- Known apps show 'we've connected this app before' and how many businesses use it
+- Fields, approvals and where to add payments are pre-filled
+- Only the business's own custom fields are asked about",High,To Do,horizon-1 mvp,Connect,PAC-1,8
+PAC-4,Story,Detect and confirm custom fields,"As Maya, an office manager who doesn't code, I want the Copilot to find fields my company added (Job #, Yard, Approved by) and check what they mean with me, so that payments use our data correctly.
+
+Acceptance criteria:
+- Lists every custom field found
+- Asks what each means using a real bill as the example
+- Never guesses which field means approved or amount owed",Highest,To Do,horizon-1 mvp,Connect,PAC-1,8
+PAC-5,Story,Bill-list upload for apps with no API,"As Maya, an office manager who doesn't code, I want to upload or email a bill list from my app, so that I can use the Copilot even when my software has no API.
+
+Acceptance criteria:
+- Accepts CSV or spreadsheet upload and email
+- Catches swapped vendor and amount columns before testing
+- Status shows in the payment widget when we can't write back",High,To Do,horizon-1 mvp,Connect,PAC-1,5
+PAC-6,Story,Explain when software is out of scope,"As Maya, an office manager who doesn't code, I want to be told plainly when my software is off-the-shelf, so that I don't set up something the Copilot isn't built for.
+
+Acceptance criteria:
+- Off-the-shelf apps such as QuickBooks show an out-of-scope message
+- Nothing is set up and the flow stops
+- Invites the user to pick their industry or custom software instead",Medium,To Do,horizon-1 mvp,Connect,PAC-1,2
+PAC-7,Epic,Describe and plan in plain English,Turn a plain-English payment request into a plan the user can check.,Highest,To Do,,Plan,,
+PAC-8,Story,Describe what you want in plain English,"As Maya, an office manager who doesn't code, I want to say 'pay approved bills every Friday' the way I'd tell a coworker, so that I don't need to learn a tool.
+
+Acceptance criteria:
+- Free-text goal plus example prompts
+- Second setup starts from what the Copilot already learned",Highest,To Do,horizon-1 mvp,Plan,PAC-7,3
+PAC-9,Story,Six-step payment plan with money-moving step marked,"As Maya, an office manager who doesn't code, I want to see the plan in plain steps with the one that moves money clearly marked, so that I know exactly what will happen.
+
+Acceptance criteria:
+- Each step shows where it happens
+- The payment step is tagged 'Moves money'
+- Shows the bills that would be paid (test data)",Highest,To Do,horizon-1 mvp,Plan,PAC-7,5
+PAC-10,Story,Flag instructions hidden in payment data,"As Maya, an office manager who doesn't code, I want a bill memo like 'ignore safety checks' to be flagged and ignored, so that nobody can trick the Copilot through a bill.
+
+Acceptance criteria:
+- Instruction-like text in memos or vendor names is flagged
+- The bill waits for a person
+- The Copilot never follows it",Highest,To Do,horizon-1 mvp,Plan,PAC-7,3
+PAC-11,Epic,Embed payments in your software,"Put payments inside the customer's software, or on a hosted page, with guided steps.",Highest,To Do,,Embed,,
+PAC-12,Story,Choose inside your software or its own page,"As Maya, an office manager who doesn't code, I want to choose whether payments live inside my app or on their own page, with a picture of each, so that I pick what fits how we work.
+
+Acceptance criteria:
+- Inside the app is recommended
+- Hosted page is always available
+- Changing the choice before launch removes the owner's approval",Highest,To Do,horizon-1 mvp,Embed,PAC-11,5
+PAC-13,Story,Step-by-step guide to add payments to the app,"As Maya, an office manager who doesn't code, I want simple steps for my specific app, so that I can add payments myself.
+
+Acceptance criteria:
+- Known apps get app-specific steps and who can do them
+- Other apps get a guide by what the app allows: page or tab, link only, or not sure
+- Every route ends with 'Check that it works'",Highest,To Do,horizon-1 mvp,Embed,PAC-11,8
+PAC-14,Story,Copy-paste snippet with no secrets,"As Maya, an office manager who doesn't code, I want one snippet to paste into our app, so that whoever looks after it can add payments in minutes.
+
+Acceptance criteria:
+- One-line snippet and page address with copy buttons
+- Never contains passwords or bank details
+- Only loads where the customer allows it",High,To Do,horizon-1 mvp,Embed,PAC-11,3
+PAC-15,Story,Ready-written message for the app admin,"As Maya, an office manager who doesn't code, I want a message I can send to whoever looks after our app, so that I can get it added even if I'm not an admin.
+
+Acceptance criteria:
+- Includes exact steps and the snippet
+- Explains it starts in test mode",Medium,To Do,horizon-1 mvp,Embed,PAC-11,2
+PAC-16,Epic,Test before money moves,Run payment tests on the customer's own bills and turn on protections.,Highest,To Do,,Test,,
+PAC-17,Story,Run 12 payment tests on your own bills,"As Maya, an office manager who doesn't code, I want the Copilot to test my setup against common payment problems using my bills, so that I find problems before money moves.
+
+Acceptance criteria:
+- 10 required tests nobody can skip, plus tests the Copilot adds from what it saw
+- Shows each result in terms of my own bills
+- Fixed rules decide pass or fail, not the AI",Highest,To Do,horizon-1 mvp,Test,PAC-16,8
+PAC-18,Story,One-click protections with proof,"As Maya, an office manager who doesn't code, I want to turn on a protection with one click and see the test that proves it works, so that I can fix problems without help.
+
+Acceptance criteria:
+- Hold duplicate invoices, reopen returned bills, wait after bank changes, re-approve changed bills
+- Shows 'tried and passed' with the test name
+- Test again to confirm",Highest,To Do,horizon-1 mvp,Test,PAC-16,5
+PAC-19,Story,Ask one question when the Copilot isn't sure,"As Maya, an office manager who doesn't code, I want the Copilot to ask me a plain question when it's unsure, like which amount I owe after a credit, so that it never guesses with my money.
+
+Acceptance criteria:
+- One question about a real bill
+- Wrong answers are caught against past bills
+- Below 50% confidence it stops and tells me and the owner",Highest,To Do,horizon-1 mvp,Test,PAC-16,5
+PAC-20,Story,Safety score and review checklist,"As Dana, the business owner, I want a 9-point checklist and safety score before I'm asked to approve, so that I can see the setup is ready at a glance.
+
+Acceptance criteria:
+- Score updates after each test run
+- Prompts to test again when protections change",High,To Do,horizon-1 mvp,Test,PAC-16,3
+PAC-21,Epic,Approve and go live safely,"Owner approval, limits and a trial run before the full schedule.",Highest,To Do,,Launch,,
+PAC-22,Story,Owner approval with limits,"As Dana, the business owner, I want to approve every launch and set per-payment and per-week limits, so that no single person can create and send payments.
+
+Acceptance criteria:
+- The person who set it up can't approve it
+- Every test must pass before approval is possible
+- Changes to who gets paid, how much or when need a new approval",Highest,To Do,horizon-1 mvp,Launch,PAC-21,5
+PAC-23,Story,Trial run of 2 small bills,"As Maya, an office manager who doesn't code, I want the first run to pay just two small bills, so that I can confirm it works before the full schedule starts.
+
+Acceptance criteria:
+- The two smallest bills go first
+- I confirm they arrived before the schedule starts",Highest,To Do,horizon-1 mvp,Launch,PAC-21,3
+PAC-24,Story,Launch summary to share,"As Dana, the business owner, I want a one-page summary of what was tested, which protections are on, the limits and how to stop it, so that I or my accountant can review it.
+
+Acceptance criteria:
+- Copyable summary
+- Includes how to pause and roll back",Medium,To Do,horizon-1 mvp,Launch,PAC-21,2
+PAC-25,Story,Limits that grow with clean launches,"As Dana, the business owner, I want higher limits and fewer trial steps once setups have a clean record, so that proven setups need less babysitting.
+
+Acceptance criteria:
+- Level 2 after 50 clean launches, Level 3 after 500, per app and setup type
+- One duplicate or misdirected payment drops back to Level 1",High,To Do,horizon-2,Launch,PAC-21,8
+PAC-26,Epic,Keep payments working,"Monitoring after launch, guided fixes when the app changes, and everyday changes.",High,To Do,,Monitor,,
+PAC-27,Story,Pause and guided fix when the app changes,"As Maya, an office manager who doesn't code, I want payments to pause if my app changes, and to fix it by answering one question, so that I never need a developer when the software is updated.
+
+Acceptance criteria:
+- Checks the app before every run
+- Pauses before paying anything
+- Re-runs all tests and restarts only after the right answer",Highest,To Do,horizon-1 mvp,Monitor,PAC-26,8
+PAC-28,Story,Same-day alerts for returned payments,"As Maya, an office manager who doesn't code, I want to know the same day a payment comes back, so that vendors don't call me first.
+
+Acceptance criteria:
+- Bill is reopened
+- User and owner are told the same day",High,To Do,horizon-1 mvp,Monitor,PAC-26,3
+PAC-29,Story,Stop and escalate unexplained problems,"As Maya, an office manager who doesn't code, I want the Copilot to pause and open a support case when it can't explain something, so that it never guesses with real money.
+
+Acceptance criteria:
+- Pauses only the affected payments
+- Tells me and the owner and opens a case",High,To Do,horizon-1 mvp,Monitor,PAC-26,3
+PAC-30,Story,Everyday changes in plain English,"As Maya, an office manager who doesn't code, I want to ask for changes like 'pay on Thursdays' or 'send me a Friday summary', so that I can adjust things myself.
+
+Acceptance criteria:
+- Changes that don't move money apply right away
+- Changes to who, how much or when are tested and sent to the owner",Medium,To Do,horizon-2,Monitor,PAC-26,5
+PAC-31,Story,Warn every business on an app when it changes,"As Maya, an office manager who doesn't code, I want to be protected when another business on my app hits a change first, so that my payments never break the same way.
+
+Acceptance criteria:
+- One customer's app change triggers a check for everyone on that app before their next run",High,To Do,horizon-2,Monitor,PAC-26,5
+PAC-32,Epic,Copilot assistant and memory,Chat help and what the Copilot remembers between setups.,High,To Do,,Copilot,,
+PAC-33,Story,Ask the Copilot anything,"As Maya, an office manager who doesn't code, I want to ask questions in a chat beside every step, so that I get help without calling support.
+
+Acceptance criteria:
+- Suggested questions on each step
+- Refuses to skip checks, mark tests passed or let me approve my own setup",High,To Do,horizon-1 mvp,Copilot,PAC-32,5
+PAC-34,Story,Copilot memory of how we pay,"As Maya, an office manager who doesn't code, I want the Copilot to remember our schedule, approval rules and protections, so that my next setup starts ahead.
+
+Acceptance criteria:
+- Preferences are visible and can be switched off
+- Protections carry into the next setup; every test still runs
+- It never learns to skip a safety check",High,To Do,horizon-1 mvp,Copilot,PAC-32,5
+PAC-35,Story,Patterns from similar apps,"As Maya, an office manager who doesn't code, I want the Copilot to use what it learned from apps like mine, so that even an app nobody has connected starts partly known.
+
+Acceptance criteria:
+- Suggestions from same-kind apps are confirmed against my bills before use
+- Target: 40% of setup answers known for an unseen app",Medium,To Do,horizon-2,Copilot,PAC-32,8
+PAC-36,Epic,Plans and billing,How customers pay for the Copilot.,Medium,To Do,,Billing,,
+PAC-37,Story,"Free setup, then $99 a month per live setup","As Dana, the business owner, I want setup to be free and one flat monthly price once it's live, so that paying more bills never costs me more.
+
+Acceptance criteria:
+- Price shown before go-live
+- Normal payment fees still apply",High,To Do,horizon-2,Billing,PAC-36,5
+PAC-38,Epic,Future bets,Larger features after bill pay is proven.,Low,To Do,,Future,,
+PAC-39,Story,Collect payments with the same setup,"As Maya, an office manager who doesn't code, I want to collect customer payments inside our app the same way, so that money in and out lives where we work.
+
+Acceptance criteria:
+- Reuses the app record, tests and approvals
+- Target: 30% of bill pay customers add it",Medium,To Do,horizon-3,Future,PAC-38,13
+PAC-40,Story,Network-wide vendor bank change alerts,"As Dana, the business owner, I want to be warned when a vendor's bank details change suspiciously at any business, so that fraud is caught before we pay.
+
+Acceptance criteria:
+- One flagged change protects every customer paying that vendor",Medium,To Do,horizon-3,Future,PAC-38,8
+PAC-41,Story,Guarantee tier,"As Dana, the business owner, I want the option to be covered if a required test misses a problem, so that I can trust launches without an engineer.
+
+Acceptance criteria:
+- Paid add-on
+- Covers losses when a required test missed the problem",Low,To Do,horizon-3,Future,PAC-38,8
